@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranbir Mishra - Software Developer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left .tagline {
+            font-size: 1.2em;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header-left .subtitle {
+            font-size: 1em;
+            color: #666;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .contact-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease;
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section h2 {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #764ba2;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .about-text {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .skill-category {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .skill-category:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .skill-category h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .skill-category p {
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .education-item, .project-item, .cert-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .education-item:hover, .project-item:hover, .cert-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 25px rgba(252, 182, 159, 0.4);
+        }
+
+        .education-item h3, .project-item h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .education-item p, .project-item p {
+            color: #555;
+            margin: 5px 0;
+        }
+
+        .project-item {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .project-item h3 {
+            color: #667eea;
+        }
+
+        .project-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .project-link:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .cert-item {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            padding: 15px;
+            font-size: 0.95em;
+        }
+
+        .cert-item:hover {
+            transform: scale(1.05);
+        }
+
+        .interests-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tag:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .languages {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .language-badge {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .language-badge:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(252, 182, 159, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            font-size: 1.1em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-left h1 {
+                font-size: 2em;
+            }
+
+            .section h2 {
+                font-size: 1.5em;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator:hover {
+            transform: scale(1.1);
+            background: #667eea;
+            color: white;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>RANBIR MISHRA</h1>
+                    <div class="tagline">ASPIRING SOFTWARE DEVELOPER</div>
+                    <div class="subtitle">TECH ENTHUSIAST • MCA STUDENT</div>
+                </div>
+                <div class="contact-info">
+                    <a href="tel:+917205873191" class="contact-item">📞 +91-7205873191</a>
+                    <a href="mailto:ranbirmishra2004@gmail.com" class="contact-item">📧 ranbirmishra2004@gmail.com</a>
+                    <a href="https://linkedin.com/in/ranbir-mishra-b5794a294" target="_blank" class="contact-item">🔗 LinkedIn</a>
+                    <a href="https://github.com/ranbirmishra2004" target="_blank" class="contact-item">💻 GitHub</a>
+                    <a href="https://ranbirmishra2004.github.io" target="_blank" class="contact-item">🌐 Portfolio</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>About Me</h2>
+            <p class="about-text">
+                MCA student and aspiring Software Developer with a strong foundation in Java, Python, SQL, and Web Development. 
+                Experienced in building and deploying academic projects such as a Hospital Management System and a Real Estate Website. 
+                Skilled in Object-Oriented Programming (OOP), Data Structures & Algorithms (DSA), and Database Management Systems (DBMS). 
+                Proficient in Power BI and Excel for data visualization and analytics. Passionate about problem-solving, data-driven decision 
+                making, and creating efficient, scalable software solutions that drive real-world impact.
+            </p>
+        </section>
+
+        <section class="section">
+            <h2>Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3>Programming Languages</h3>
+                    <p>Java, Python, C, C++</p>
+                </div>
+                <div class="skill-category">
+                    <h3>Web Development</h3>
+                    <p>HTML, CSS, JavaScript, PHP, React.js, Angular, Node.js</p>
+                </div>
+                <div class="skill-category">
+                    <h3>Databases</h3>
+                    <p>MySQL, MongoDB</p>
+                </div>
+                <div class="skill-category">
+                    <h3>Data Analytics & Visualization</h3>
+                    <p>Microsoft Excel, Power BI, Tableau</p>
+                </div>
+                <div class="skill-category">
+                    <h3>Tools & Platforms</h3>
+                    <p>GitHub, Visual Studio Code, NetBeans, MySQL Workbench, Xampp</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Education</h2>
+            <div class="education-item">
+                <h3>Master of Computer Applications (MCA)</h3>
+                <p>📍 Dr. Harisingh Gour Central University, Sagar, Madhya Pradesh</p>
+                <p>📅 2024 – Present (Currently Pursuing)</p>
+            </div>
+            <div class="education-item">
+                <h3>Bachelor of Science in Computer Science</h3>
+                <p>📍 Utkal University, Bhubaneswar, Odisha</p>
+                <p>📅 2021 – 2024 | 🎓 Scored: 81.72% (8.4 CGPA)</p>
+            </div>
+            <div class="education-item">
+                <h3>Higher Secondary Education (+2 Science)</h3>
+                <p>📍 Fakir Mohan Higher Secondary School, Balasore, Odisha</p>
+                <p>📅 2019 – 2021 | 🎯 Scored: 85%</p>
+            </div>
+            <div class="education-item">
+                <h3>Matriculation (Class 10)</h3>
+                <p>📍 Saraswati Sishu Vidya Mandir, Jajpur, Odisha</p>
+                <p>📅 2019 | 🏆 Scored: 84.50%</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Projects</h2>
+            <div class="project-item">
+                <h3>🏥 Hospital Management System</h3>
+                <p><strong>Academic Project (Graduation)</strong></p>
+                <p>• Web-based application to manage patient records, doctor appointments, and billing.</p>
+                <p>• Designed role-based access for Admin, Doctor, Receptionist, and Patient.</p>
+                <p>• Automated appointment scheduling, medical record handling, and billing process.</p>
+                <p>• Tech Stack: HTML, CSS, PHP, JavaScript, SQL</p>
+                <a href="https://github.com/ranbirmishra2004/Hospital-Management-system" target="_blank" class="project-link">View on GitHub</a>
+            </div>
+            <div class="project-item">
+                <h3>🏠 Real Estate Website Design</h3>
+                <p><strong>Academic Project (MCA)</strong></p>
+                <p>• Designed and developed a dynamic real estate website for property listing, searching, and user interaction.</p>
+                <p>• Integrated modules for User Registration, Property Listing, Search/Filter, Contact Form, and Admin Panel.</p>
+                <p>• Tech Stack: HTML, CSS, JavaScript, PHP, SQL</p>
+                <a href="https://github.com/ranbirmishra2004/Real-Estate-management-system" target="_blank" class="project-link">View on GitHub</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Certifications & Virtual Experience</h2>
+            <div class="cert-grid">
+                <div class="cert-item">IDEATHON (Smart India Hackathon 2025 – Internal Round) - DHSGSU, Sagar</div>
+                <div class="cert-item">Power BI Certification – Office Master (2025)</div>
+                <div class="cert-item">Data Analytics Certification – Tata (Forage, 2025)</div>
+                <div class="cert-item">Cybersecurity Analyst Job Simulation – Deloitte (Forage, 2025)</div>
+                <div class="cert-item">Data Visualization Certification – Tata (Forage, 2025)</div>
+                <div class="cert-item">Front-end Development Certification - Simplilearn (2025)</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Achievements</h2>
+            <div class="education-item">
+                <h3>IDEATHON (Internal Hackathon for Smart India Hackathon 2025)</h3>
+                <p>• Recognized for participating in an innovation-focused hackathon organized by the Placement & Startup Cell.</p>
+                <p>• Contributed as a team member in the project "Discover Delight".</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Interests</h2>
+            <div class="interests-tags">
+                <span class="tag">Competitive Coding & Algorithm Challenges</span>
+                <span class="tag">Machine Learning & Data Analytics</span>
+                <span class="tag">Open-Source Contributions</span>
+                <span class="tag">Hackathons & Innovation</span>
+                <span class="tag">Data Visualization</span>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Languages</h2>
+            <div class="languages">
+                <div class="language-badge">English: Proficient</div>
+                <div class="language-badge">Hindi: Fluent</div>
+                <div class="language-badge">Odia: Native</div>
+            </div>
+        </section>
+
+        <footer>
+            <p>📍 Panikoili, Jajpur, Odisha – 755043</p>
+            <p>Ready to create impactful software solutions!</p>
+        </footer>
+    </div>
+
+    <div class="scroll-indicator" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </div>
+
+    <script>
+        // Add staggered animation to sections
+        const sections = document.querySelectorAll('.section');
+        sections.forEach((section, index) => {
+            section.style.animationDelay = `${index * 0.1}s`;
+        });
+
+        // Show/hide scroll to top button
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollIndicator.style.display = 'flex';
+            } else {
+                scrollIndicator.style.display = 'none';
+            }
+        });
+
+        // Add click animation to tags
+        const tags = document.querySelectorAll('.tag');
+        tags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                tag.style.animation = 'none';
+                setTimeout(() => {
+                    tag.style.animation = '';
+                }, 10);
+            });
+        });
+    </script>
+</body>
+</html>

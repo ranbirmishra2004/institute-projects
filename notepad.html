@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untitled - Notepad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .window {
+            width: 100%;
+            height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .title-bar {
+            background: linear-gradient(180deg, #fff 0%, #e5e5e5 100%);
+            padding: 8px 10px;
+            border-bottom: 1px solid #acacac;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #000;
+        }
+
+        .title-bar img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .menu-bar {
+            background: #f0f0f0;
+            border-bottom: 1px solid #d4d4d4;
+            display: flex;
+            padding: 2px 0;
+        }
+
+        .menu-item {
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            position: relative;
+            color: #000;
+        }
+
+        .menu-item:hover {
+            background: #e5f3ff;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #f0f0f0;
+            border: 1px solid #acacac;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            min-width: 180px;
+            z-index: 1000;
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 6px 25px 6px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            color: #000;
+        }
+
+        .dropdown-item:hover {
+            background: #e5f3ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #d4d4d4;
+            margin: 2px 0;
+        }
+
+        .shortcut {
+            color: #666;
+            font-size: 10px;
+            margin-left: 20px;
+        }
+
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #notepad {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 2px 5px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            resize: none;
+            background: white;
+            color: #000;
+            overflow: auto;
+        }
+
+        .status-bar {
+            background: #f0f0f0;
+            border-top: 1px solid #d4d4d4;
+            padding: 3px 10px;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            color: #000;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #f0f0f0;
+            border: 1px solid #0078d7;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            min-width: 350px;
+        }
+
+        .modal-title {
+            background: linear-gradient(180deg, #fff 0%, #e5e5e5 100%);
+            padding: 8px 10px;
+            border-bottom: 1px solid #acacac;
+            font-size: 12px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .modal-content {
+            padding: 15px;
+        }
+
+        .modal-content label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: #000;
+        }
+
+        .modal-content input[type="text"] {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid #acacac;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 6px 20px;
+            border: 1px solid #acacac;
+            background: linear-gradient(180deg, #fff 0%, #e5e5e5 100%);
+            cursor: pointer;
+            font-size: 11px;
+            min-width: 75px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(180deg, #e5f3ff 0%, #cce8ff 100%);
+        }
+
+        .btn:active {
+            background: #cce8ff;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .checkbox-group {
+            margin: 10px 0;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 13px;
+            height: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="title-bar">
+            <span>📝</span>
+            <span id="titleText">Untitled - Notepad</span>
+        </div>
+
+        <div class="menu-bar">
+            <div class="menu-item" onclick="toggleMenu('fileMenu')">
+                File
+                <div id="fileMenu" class="dropdown">
+                    <div class="dropdown-item" onclick="newFile()">New <span class="shortcut">Ctrl+N</span></div>
+                    <div class="dropdown-item" onclick="openFile()">Open... <span class="shortcut">Ctrl+O</span></div>
+                    <div class="dropdown-item" onclick="saveFile()">Save <span class="shortcut">Ctrl+S</span></div>
+                    <div class="dropdown-item" onclick="saveAsFile()">Save As...</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="printDoc()">Print... <span class="shortcut">Ctrl+P</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="exitApp()">Exit</div>
+                </div>
+            </div>
+
+            <div class="menu-item" onclick="toggleMenu('editMenu')">
+                Edit
+                <div id="editMenu" class="dropdown">
+                    <div class="dropdown-item" onclick="undo()">Undo <span class="shortcut">Ctrl+Z</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="cut()">Cut <span class="shortcut">Ctrl+X</span></div>
+                    <div class="dropdown-item" onclick="copy()">Copy <span class="shortcut">Ctrl+C</span></div>
+                    <div class="dropdown-item" onclick="paste()">Paste <span class="shortcut">Ctrl+V</span></div>
+                    <div class="dropdown-item" onclick="selectAll()">Select All <span class="shortcut">Ctrl+A</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="showFindReplace()">Find... <span class="shortcut">Ctrl+F</span></div>
+                    <div class="dropdown-item" onclick="showFindReplace(true)">Replace... <span class="shortcut">Ctrl+H</span></div>
+                </div>
+            </div>
+
+            <div class="menu-item" onclick="toggleMenu('formatMenu')">
+                Format
+                <div id="formatMenu" class="dropdown">
+                    <div class="dropdown-item" onclick="toggleWordWrap()">
+                        <span id="wrapIndicator">☐</span> Word Wrap
+                    </div>
+                    <div class="dropdown-item" onclick="showFontDialog()">Font...</div>
+                </div>
+            </div>
+
+            <div class="menu-item" onclick="toggleMenu('viewMenu')">
+                View
+                <div id="viewMenu" class="dropdown">
+                    <div class="dropdown-item" onclick="toggleStatusBar()">
+                        <span id="statusIndicator">☑</span> Status Bar
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-area">
+            <textarea id="notepad" spellcheck="false" placeholder=""></textarea>
+        </div>
+
+        <div class="status-bar" id="statusBar">
+            <span id="statusText">Ln 1, Col 1</span>
+            <span id="charCount">Length: 0</span>
+        </div>
+    </div>
+
+    <!-- Find/Replace Modal -->
+    <div id="findReplaceModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-title" id="findReplaceTitle">Find</div>
+            <div class="modal-content">
+                <label>Find what:</label>
+                <input type="text" id="findInput">
+                
+                <div id="replaceSection" style="display:none;">
+                    <label>Replace with:</label>
+                    <input type="text" id="replaceInput">
+                </div>
+
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="matchCase"> Match case
+                    </label>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="findNext()">Find Next</button>
+                    <button class="btn" id="replaceBtn" onclick="replaceText()" style="display:none;">Replace</button>
+                    <button class="btn" id="replaceAllBtn" onclick="replaceAll()" style="display:none;">Replace All</button>
+                    <button class="btn" onclick="closeFindReplace()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Font Modal -->
+    <div id="fontModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-title">Font</div>
+            <div class="modal-content">
+                <label>Font:</label>
+                <select id="fontSelect" style="width:100%; padding:4px; margin-bottom:10px;">
+                    <option value="Consolas">Consolas</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Georgia">Georgia</option>
+                </select>
+
+                <label>Size:</label>
+                <select id="fontSizeSelect" style="width:100%; padding:4px; margin-bottom:10px;">
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13" selected>13</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                </select>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="applyFont()">OK</button>
+                    <button class="btn" onclick="closeFontDialog()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".txt">
+
+    <script>
+        const notepad = document.getElementById('notepad');
+        const statusText = document.getElementById('statusText');
+        const charCount = document.getElementById('charCount');
+        const titleText = document.getElementById('titleText');
+        const fileInput = document.getElementById('fileInput');
+
+        let currentFileName = 'Untitled';
+        let savedContent = '';
+        let isWordWrap = false;
+        let findIndex = 0;
+
+        // Update status bar
+        notepad.addEventListener('input', updateStatus);
+        notepad.addEventListener('click', updateStatus);
+        notepad.addEventListener('keyup', updateStatus);
+
+        function updateStatus() {
+            const text = notepad.value;
+            const cursorPos = notepad.selectionStart;
+            const textBeforeCursor = text.substring(0, cursorPos);
+            const lines = textBeforeCursor.split('\n');
+            const line = lines.length;
+            const col = lines[lines.length - 1].length + 1;
+
+            statusText.textContent = `Ln ${line}, Col ${col}`;
+            charCount.textContent = `Length: ${text.length}`;
+
+            if (text !== savedContent) {
+                titleText.textContent = `*${currentFileName} - Notepad`;
+            }
+        }
+
+        function toggleMenu(menuId) {
+            const menus = document.querySelectorAll('.dropdown');
+            menus.forEach(menu => {
+                if (menu.id !== menuId) {
+                    menu.classList.remove('active');
+                }
+            });
+
+            const menu = document.getElementById(menuId);
+            menu.classList.toggle('active');
+        }
+
+        // Close menus when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.menu-item')) {
+                document.querySelectorAll('.dropdown').forEach(menu => {
+                    menu.classList.remove('active');
+                });
+            }
+        });
+
+        function newFile() {
+            if (notepad.value !== savedContent) {
+                if (!confirm('Do you want to save changes to ' + currentFileName + '?')) {
+                    notepad.value = '';
+                    currentFileName = 'Untitled';
+                    savedContent = '';
+                    titleText.textContent = currentFileName + ' - Notepad';
+                    updateStatus();
+                }
+            } else {
+                notepad.value = '';
+                currentFileName = 'Untitled';
+                savedContent = '';
+                titleText.textContent = currentFileName + ' - Notepad';
+                updateStatus();
+            }
+            toggleMenu('fileMenu');
+        }
+
+        function openFile() {
+            fileInput.click();
+            toggleMenu('fileMenu');
+        }
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    notepad.value = e.target.result;
+                    currentFileName = file.name.replace('.txt', '');
+                    savedContent = notepad.value;
+                    titleText.textContent = currentFileName + ' - Notepad';
+                    updateStatus();
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function saveFile() {
+            const blob = new Blob([notepad.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentFileName + '.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            savedContent = notepad.value;
+            titleText.textContent = currentFileName + ' - Notepad';
+            toggleMenu('fileMenu');
+        }
+
+        function saveAsFile() {
+            const fileName = prompt('Save as:', currentFileName);
+            if (fileName) {
+                currentFileName = fileName.replace('.txt', '');
+                saveFile();
+            }
+        }
+
+        function printDoc() {
+            window.print();
+            toggleMenu('fileMenu');
+        }
+
+        function exitApp() {
+            if (notepad.value !== savedContent) {
+                if (confirm('Do you want to save changes?')) {
+                    saveFile();
+                }
+            }
+            window.close();
+        }
+
+        function undo() {
+            document.execCommand('undo');
+            toggleMenu('editMenu');
+        }
+
+        function cut() {
+            document.execCommand('cut');
+            toggleMenu('editMenu');
+        }
+
+        function copy() {
+            document.execCommand('copy');
+            toggleMenu('editMenu');
+        }
+
+        function paste() {
+            document.execCommand('paste');
+            toggleMenu('editMenu');
+        }
+
+        function selectAll() {
+            notepad.select();
+            toggleMenu('editMenu');
+        }
+
+        function showFindReplace(isReplace = false) {
+            document.getElementById('findReplaceModal').classList.add('active');
+            document.getElementById('findReplaceTitle').textContent = isReplace ? 'Replace' : 'Find';
+            document.getElementById('replaceSection').style.display = isReplace ? 'block' : 'none';
+            document.getElementById('replaceBtn').style.display = isReplace ? 'inline-block' : 'none';
+            document.getElementById('replaceAllBtn').style.display = isReplace ? 'inline-block' : 'none';
+            document.getElementById('findInput').focus();
+            findIndex = 0;
+            toggleMenu('editMenu');
+        }
+
+        function closeFindReplace() {
+            document.getElementById('findReplaceModal').classList.remove('active');
+            findIndex = 0;
+        }
+
+        function findNext() {
+            const searchText = document.getElementById('findInput').value;
+            const matchCase = document.getElementById('matchCase').checked;
+            const text = matchCase ? notepad.value : notepad.value.toLowerCase();
+            const search = matchCase ? searchText : searchText.toLowerCase();
+
+            const index = text.indexOf(search, findIndex);
+            if (index !== -1) {
+                notepad.focus();
+                notepad.setSelectionRange(index, index + searchText.length);
+                findIndex = index + 1;
+            } else {
+                alert('Cannot find "' + searchText + '"');
+                findIndex = 0;
+            }
+        }
+
+        function replaceText() {
+            const searchText = document.getElementById('findInput').value;
+            const replaceText = document.getElementById('replaceInput').value;
+            const start = notepad.selectionStart;
+            const end = notepad.selectionEnd;
+            const selectedText = notepad.value.substring(start, end);
+
+            if (selectedText.toLowerCase() === searchText.toLowerCase()) {
+                notepad.value = notepad.value.substring(0, start) + replaceText + notepad.value.substring(end);
+                notepad.setSelectionRange(start, start + replaceText.length);
+                updateStatus();
+            }
+            findNext();
+        }
+
+        function replaceAll() {
+            const searchText = document.getElementById('findInput').value;
+            const replaceText = document.getElementById('replaceInput').value;
+            const matchCase = document.getElementById('matchCase').checked;
+            
+            const regex = new RegExp(searchText, matchCase ? 'g' : 'gi');
+            const count = (notepad.value.match(regex) || []).length;
+            notepad.value = notepad.value.replace(regex, replaceText);
+            updateStatus();
+            alert('Replaced ' + count + ' occurrences');
+        }
+
+        function toggleWordWrap() {
+            isWordWrap = !isWordWrap;
+            notepad.style.whiteSpace = isWordWrap ? 'pre-wrap' : 'pre';
+            notepad.style.overflowX = isWordWrap ? 'hidden' : 'auto';
+            document.getElementById('wrapIndicator').textContent = isWordWrap ? '☑' : '☐';
+            toggleMenu('formatMenu');
+        }
+
+        function showFontDialog() {
+            document.getElementById('fontModal').classList.add('active');
+            toggleMenu('formatMenu');
+        }
+
+        function closeFontDialog() {
+            document.getElementById('fontModal').classList.remove('active');
+        }
+
+        function applyFont() {
+            const font = document.getElementById('fontSelect').value;
+            const size = document.getElementById('fontSizeSelect').value;
+            notepad.style.fontFamily = font;
+            notepad.style.fontSize = size + 'px';
+            closeFontDialog();
+        }
+
+        function toggleStatusBar() {
+            const statusBar = document.getElementById('statusBar');
+            const isVisible = statusBar.style.display !== 'none';
+            statusBar.style.display = isVisible ? 'none' : 'flex';
+            document.getElementById('statusIndicator').textContent = isVisible ? '☐' : '☑';
+            toggleMenu('viewMenu');
+        }
+
+        // Keyboard shortcuts
+        notepad.addEventListener('keydown', function(e) {
+            if (e.ctrlKey) {
+                if (e.key === 's') {
+                    e.preventDefault();
+                    saveFile();
+                } else if (e.key === 'o') {
+                    e.preventDefault();
+                    openFile();
+                } else if (e.key === 'n') {
+                    e.preventDefault();
+                    newFile();
+                } else if (e.key === 'f') {
+                    e.preventDefault();
+                    showFindReplace();
+                } else if (e.key === 'h') {
+                    e.preventDefault();
+                    showFindReplace(true);
+                } else if (e.key === 'p') {
+                    e.preventDefault();
+                    printDoc();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table of Elements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            color: #333;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            -webkit-overflow-scrolling: touch;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .periodic-table {
+            display: inline-grid;
+            grid-template-columns: repeat(18, minmax(60px, 1fr));
+            gap: 3px;
+            background: #ddd;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .element {
+            aspect-ratio: 1;
+            min-height: 60px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .element:hover {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+            z-index: 10;
+        }
+
+        .atomic-number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .symbol {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .name {
+            font-size: 8px;
+            color: #333;
+            margin-top: 2px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* Category Colors */
+        .alkali-metal { background-color: #fcc8c8; }
+        .alkaline-earth { background-color: #fdbf8f; }
+        .transition-metal { background-color: #ccccff; }
+        .other-metal { background-color: #ffccff; }
+        .other-nonmetal { background-color: #ffff99; }
+        .halogen { background-color: #a0ffa0; }
+        .noble-gas { background-color: #c0ffff; }
+        .rare-earth { background-color: #ffbfff; }
+        .actinoid { background-color: #ffcccc; }
+
+        .series-title {
+            font-weight: bold;
+            margin: 25px 0 15px 0;
+            font-size: 16px;
+            color: #333;
+            padding: 10px;
+            background: #f0f0f0;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+
+        .lanthanoid-series,
+        .actinoid-series {
+            display: inline-grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 3px;
+            background: #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .series-container {
+            margin-top: 20px;
+        }
+
+        /* Desktop View */
+        @media (min-width: 700px) {
+            .container {
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 32px;
+                margin-bottom: 30px;
+            }
+
+            .periodic-table {
+                grid-template-columns: repeat(18, 67spx);
+                gap: 4px;
+                padding: 15px;
+            }
+
+            .element {
+                min-height: 75px;
+                font-size: 13px;
+            }
+
+            .symbol {
+                font-size: 18px;
+            }
+
+            .name {
+                font-size: 9px;
+            }
+
+            .lanthanoid-series,
+            .actinoid-series {
+                grid-template-columns: repeat(15, 75px);
+                gap: 4px;
+            }
+
+            .legend {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 15px;
+                padding: 25px;
+            }
+
+            .legend-item {
+                font-size: 14px;
+            }
+
+            .legend-color {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        /* Mobile View */
+        @media (max-width: 767px) {
+            .container {
+                padding: 12px;
+                border-radius: 8px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+
+            .legend {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .legend-item {
+                font-size: 11px;
+            }
+
+            .legend-color {
+                width: 18px;
+                height: 18px;
+            }
+
+            .table-wrapper {
+                padding: 8px;
+                margin-bottom: 15px;
+                border-radius: 6px;
+            }
+
+            .periodic-table {
+                grid-template-columns: repeat(18, 45px);
+                gap: 2px;
+                padding: 8px;
+            }
+
+            .element {
+                min-height: 45px;
+                font-size: 10px;
+                border: 1.5px solid #333;
+            }
+
+            .atomic-number {
+                font-size: 7px;
+                top: 1px;
+                left: 2px;
+            }
+
+            .symbol {
+                font-size: 12px;
+                margin-top: 1px;
+            }
+
+            .name {
+                font-size: 7px;
+                margin-top: 1px;
+            }
+
+            .lanthanoid-series,
+            .actinoid-series {
+                grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+                gap: 2px;
+                padding: 8px;
+            }
+
+            .series-title {
+                font-size: 14px;
+                margin: 15px 0 10px 0;
+                padding: 8px;
+            }
+        }
+
+        /* Large Desktop */
+        @media (min-width: 1400px) {
+            .periodic-table {
+                grid-template-columns: repeat(18, 85px);
+            }
+
+            .element {
+                min-height: 85px;
+                font-size: 14px;
+            }
+
+            .symbol {
+                font-size: 20px;
+            }
+
+            .name {
+                font-size: 10px;
+            }
+
+            .lanthanoid-series,
+            .actinoid-series {
+                grid-template-columns: repeat(15, 85px);
+            }
+        }
+
+        /* Smooth scrolling */
+        .table-wrapper {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚛ Periodic Table of Elements</h1>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color alkali-metal"></div>
+                <span>Alkali metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color alkaline-earth"></div>
+                <span>Alkaline-earth metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color transition-metal"></div>
+                <span>Transition metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color other-metal"></div>
+                <span>Other metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color other-nonmetal"></div>
+                <span>Other nonmetals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color halogen"></div>
+                <span>Halogens</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color noble-gas"></div>
+                <span>Noble gases</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color rare-earth"></div>
+                <span>Rare-earth & Lanthanoid</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color actinoid"></div>
+                <span>Actinoid elements</span>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <div class="periodic-table" id="mainTable"></div>
+        </div>
+
+        <div class="series-container">
+            <div class="series-title">Lanthanoid Series (Period 6)</div>
+            <div class="lanthanoid-series" id="lanthanoid"></div>
+        </div>
+
+        <div class="series-container">
+            <div class="series-title">Actinoid Series (Period 7)</div>
+            <div class="actinoid-series" id="actinoid"></div>
+        </div>
+    </div>
+
+    <script>
+        const elements = [
+            // Period 1
+            {num: 1, symbol: 'H', name: 'Hydrogen', row: 1, col: 1, category: 'other-nonmetal'},
+            {num: 2, symbol: 'He', name: 'Helium', row: 1, col: 18, category: 'noble-gas'},
+
+            // Period 2
+            {num: 3, symbol: 'Li', name: 'Lithium', row: 2, col: 1, category: 'alkali-metal'},
+            {num: 4, symbol: 'Be', name: 'Beryllium', row: 2, col: 2, category: 'alkaline-earth'},
+            {num: 5, symbol: 'B', name: 'Boron', row: 2, col: 13, category: 'other-metal'},
+            {num: 6, symbol: 'C', name: 'Carbon', row: 2, col: 14, category: 'other-nonmetal'},
+            {num: 7, symbol: 'N', name: 'Nitrogen', row: 2, col: 15, category: 'other-nonmetal'},
+            {num: 8, symbol: 'O', name: 'Oxygen', row: 2, col: 16, category: 'other-nonmetal'},
+            {num: 9, symbol: 'F', name: 'Fluorine', row: 2, col: 17, category: 'halogen'},
+            {num: 10, symbol: 'Ne', name: 'Neon', row: 2, col: 18, category: 'noble-gas'},
+
+            // Period 3
+            {num: 11, symbol: 'Na', name: 'Sodium', row: 3, col: 1, category: 'alkali-metal'},
+            {num: 12, symbol: 'Mg', name: 'Magnesium', row: 3, col: 2, category: 'alkaline-earth'},
+            {num: 13, symbol: 'Al', name: 'Aluminum', row: 3, col: 13, category: 'other-metal'},
+            {num: 14, symbol: 'Si', name: 'Silicon', row: 3, col: 14, category: 'other-metal'},
+            {num: 15, symbol: 'P', name: 'Phosphorus', row: 3, col: 15, category: 'other-nonmetal'},
+            {num: 16, symbol: 'S', name: 'Sulfur', row: 3, col: 16, category: 'other-nonmetal'},
+            {num: 17, symbol: 'Cl', name: 'Chlorine', row: 3, col: 17, category: 'halogen'},
+            {num: 18, symbol: 'Ar', name: 'Argon', row: 3, col: 18, category: 'noble-gas'},
+
+            // Period 4
+            {num: 19, symbol: 'K', name: 'Potassium', row: 4, col: 1, category: 'alkali-metal'},
+            {num: 20, symbol: 'Ca', name: 'Calcium', row: 4, col: 2, category: 'alkaline-earth'},
+            {num: 21, symbol: 'Sc', name: 'Scandium', row: 4, col: 3, category: 'transition-metal'},
+            {num: 22, symbol: 'Ti', name: 'Titanium', row: 4, col: 4, category: 'transition-metal'},
+            {num: 23, symbol: 'V', name: 'Vanadium', row: 4, col: 5, category: 'transition-metal'},
+            {num: 24, symbol: 'Cr', name: 'Chromium', row: 4, col: 6, category: 'transition-metal'},
+            {num: 25, symbol: 'Mn', name: 'Manganese', row: 4, col: 7, category: 'transition-metal'},
+            {num: 26, symbol: 'Fe', name: 'Iron', row: 4, col: 8, category: 'transition-metal'},
+            {num: 27, symbol: 'Co', name: 'Cobalt', row: 4, col: 9, category: 'transition-metal'},
+            {num: 28, symbol: 'Ni', name: 'Nickel', row: 4, col: 10, category: 'transition-metal'},
+            {num: 29, symbol: 'Cu', name: 'Copper', row: 4, col: 11, category: 'transition-metal'},
+            {num: 30, symbol: 'Zn', name: 'Zinc', row: 4, col: 12, category: 'transition-metal'},
+            {num: 31, symbol: 'Ga', name: 'Gallium', row: 4, col: 13, category: 'other-metal'},
+            {num: 32, symbol: 'Ge', name: 'Germanium', row: 4, col: 14, category: 'other-metal'},
+            {num: 33, symbol: 'As', name: 'Arsenic', row: 4, col: 15, category: 'other-nonmetal'},
+            {num: 34, symbol: 'Se', name: 'Selenium', row: 4, col: 16, category: 'other-nonmetal'},
+            {num: 35, symbol: 'Br', name: 'Bromine', row: 4, col: 17, category: 'halogen'},
+            {num: 36, symbol: 'Kr', name: 'Krypton', row: 4, col: 18, category: 'noble-gas'},
+
+            // Period 5
+            {num: 37, symbol: 'Rb', name: 'Rubidium', row: 5, col: 1, category: 'alkali-metal'},
+            {num: 38, symbol: 'Sr', name: 'Strontium', row: 5, col: 2, category: 'alkaline-earth'},
+            {num: 39, symbol: 'Y', name: 'Yttrium', row: 5, col: 3, category: 'transition-metal'},
+            {num: 40, symbol: 'Zr', name: 'Zirconium', row: 5, col: 4, category: 'transition-metal'},
+            {num: 41, symbol: 'Nb', name: 'Niobium', row: 5, col: 5, category: 'transition-metal'},
+            {num: 42, symbol: 'Mo', name: 'Molybdenum', row: 5, col: 6, category: 'transition-metal'},
+            {num: 43, symbol: 'Tc', name: 'Technetium', row: 5, col: 7, category: 'transition-metal'},
+            {num: 44, symbol: 'Ru', name: 'Ruthenium', row: 5, col: 8, category: 'transition-metal'},
+            {num: 45, symbol: 'Rh', name: 'Rhodium', row: 5, col: 9, category: 'transition-metal'},
+            {num: 46, symbol: 'Pd', name: 'Palladium', row: 5, col: 10, category: 'transition-metal'},
+            {num: 47, symbol: 'Ag', name: 'Silver', row: 5, col: 11, category: 'transition-metal'},
+            {num: 48, symbol: 'Cd', name: 'Cadmium', row: 5, col: 12, category: 'transition-metal'},
+            {num: 49, symbol: 'In', name: 'Indium', row: 5, col: 13, category: 'other-metal'},
+            {num: 50, symbol: 'Sn', name: 'Tin', row: 5, col: 14, category: 'other-metal'},
+            {num: 51, symbol: 'Sb', name: 'Antimony', row: 5, col: 15, category: 'other-nonmetal'},
+            {num: 52, symbol: 'Te', name: 'Tellurium', row: 5, col: 16, category: 'other-nonmetal'},
+            {num: 53, symbol: 'I', name: 'Iodine', row: 5, col: 17, category: 'halogen'},
+            {num: 54, symbol: 'Xe', name: 'Xenon', row: 5, col: 18, category: 'noble-gas'},
+
+            // Period 6
+            {num: 55, symbol: 'Cs', name: 'Cesium', row: 6, col: 1, category: 'alkali-metal'},
+            {num: 56, symbol: 'Ba', name: 'Barium', row: 6, col: 2, category: 'alkaline-earth'},
+            {num: 57, symbol: 'La', name: 'Lanthanum', row: 6, col: 3, category: 'rare-earth'},
+            {num: 72, symbol: 'Hf', name: 'Hafnium', row: 6, col: 4, category: 'transition-metal'},
+            {num: 73, symbol: 'Ta', name: 'Tantalum', row: 6, col: 5, category: 'transition-metal'},
+            {num: 74, symbol: 'W', name: 'Tungsten', row: 6, col: 6, category: 'transition-metal'},
+            {num: 75, symbol: 'Re', name: 'Rhenium', row: 6, col: 7, category: 'transition-metal'},
+            {num: 76, symbol: 'Os', name: 'Osmium', row: 6, col: 8, category: 'transition-metal'},
+            {num: 77, symbol: 'Ir', name: 'Iridium', row: 6, col: 9, category: 'transition-metal'},
+            {num: 78, symbol: 'Pt', name: 'Platinum', row: 6, col: 10, category: 'transition-metal'},
+            {num: 79, symbol: 'Au', name: 'Gold', row: 6, col: 11, category: 'transition-metal'},
+            {num: 80, symbol: 'Hg', name: 'Mercury', row: 6, col: 12, category: 'transition-metal'},
+            {num: 81, symbol: 'Tl', name: 'Thallium', row: 6, col: 13, category: 'other-metal'},
+            {num: 82, symbol: 'Pb', name: 'Lead', row: 6, col: 14, category: 'other-metal'},
+            {num: 83, symbol: 'Bi', name: 'Bismuth', row: 6, col: 15, category: 'other-metal'},
+            {num: 84, symbol: 'Po', name: 'Polonium', row: 6, col: 16, category: 'other-nonmetal'},
+            {num: 85, symbol: 'At', name: 'Astatine', row: 6, col: 17, category: 'halogen'},
+            {num: 86, symbol: 'Rn', name: 'Radon', row: 6, col: 18, category: 'noble-gas'},
+
+            // Period 7
+            {num: 87, symbol: 'Fr', name: 'Francium', row: 7, col: 1, category: 'alkali-metal'},
+            {num: 88, symbol: 'Ra', name: 'Radium', row: 7, col: 2, category: 'alkaline-earth'},
+            {num: 89, symbol: 'Ac', name: 'Actinium', row: 7, col: 3, category: 'actinoid'},
+            {num: 104, symbol: 'Rf', name: 'Rutherfordium', row: 7, col: 4, category: 'transition-metal'},
+            {num: 105, symbol: 'Db', name: 'Dubnium', row: 7, col: 5, category: 'transition-metal'},
+            {num: 106, symbol: 'Sg', name: 'Seaborgium', row: 7, col: 6, category: 'transition-metal'},
+            {num: 107, symbol: 'Bh', name: 'Bohrium', row: 7, col: 7, category: 'transition-metal'},
+            {num: 108, symbol: 'Hs', name: 'Hassium', row: 7, col: 8, category: 'transition-metal'},
+            {num: 109, symbol: 'Mt', name: 'Meitnerium', row: 7, col: 9, category: 'transition-metal'},
+            {num: 110, symbol: 'Ds', name: 'Darmstadtium', row: 7, col: 10, category: 'transition-metal'},
+            {num: 111, symbol: 'Rg', name: 'Roentgenium', row: 7, col: 11, category: 'transition-metal'},
+            {num: 112, symbol: 'Cn', name: 'Copernicium', row: 7, col: 12, category: 'transition-metal'},
+            {num: 113, symbol: 'Nh', name: 'Nihonium', row: 7, col: 13, category: 'other-metal'},
+            {num: 114, symbol: 'Fl', name: 'Flerovium', row: 7, col: 14, category: 'other-metal'},
+            {num: 115, symbol: 'Mc', name: 'Moscovium', row: 7, col: 15, category: 'other-metal'},
+            {num: 116, symbol: 'Lv', name: 'Livermorium', row: 7, col: 16, category: 'other-nonmetal'},
+            {num: 117, symbol: 'Ts', name: 'Tennessine', row: 7, col: 17, category: 'halogen'},
+            {num: 118, symbol: 'Og', name: 'Oganesson', row: 7, col: 18, category: 'noble-gas'},
+
+            // Lanthanoids
+            {num: 58, symbol: 'Ce', name: 'Cerium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 59, symbol: 'Pr', name: 'Praseodymium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 60, symbol: 'Nd', name: 'Neodymium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 61, symbol: 'Pm', name: 'Promethium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 62, symbol: 'Sm', name: 'Samarium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 63, symbol: 'Eu', name: 'Europium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 64, symbol: 'Gd', name: 'Gadolinium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 65, symbol: 'Tb', name: 'Terbium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 66, symbol: 'Dy', name: 'Dysprosium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 67, symbol: 'Ho', name: 'Holmium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 68, symbol: 'Er', name: 'Erbium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 69, symbol: 'Tm', name: 'Thulium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 70, symbol: 'Yb', name: 'Ytterbium', series: 'lanthanoid', category: 'rare-earth'},
+            {num: 71, symbol: 'Lu', name: 'Lutetium', series: 'lanthanoid', category: 'rare-earth'},
+
+            // Actinoids
+            {num: 90, symbol: 'Th', name: 'Thorium', series: 'actinoid', category: 'actinoid'},
+            {num: 91, symbol: 'Pa', name: 'Protactinium', series: 'actinoid', category: 'actinoid'},
+            {num: 92, symbol: 'U', name: 'Uranium', series: 'actinoid', category: 'actinoid'},
+            {num: 93, symbol: 'Np', name: 'Neptunium', series: 'actinoid', category: 'actinoid'},
+            {num: 94, symbol: 'Pu', name: 'Plutonium', series: 'actinoid', category: 'actinoid'},
+            {num: 95, symbol: 'Am', name: 'Americium', series: 'actinoid', category: 'actinoid'},
+            {num: 96, symbol: 'Cm', name: 'Curium', series: 'actinoid', category: 'actinoid'},
+            {num: 97, symbol: 'Bk', name: 'Berkelium', series: 'actinoid', category: 'actinoid'},
+            {num: 98, symbol: 'Cf', name: 'Californium', series: 'actinoid', category: 'actinoid'},
+            {num: 99, symbol: 'Es', name: 'Einsteinium', series: 'actinoid', category: 'actinoid'},
+            {num: 100, symbol: 'Fm', name: 'Fermium', series: 'actinoid', category: 'actinoid'},
+            {num: 101, symbol: 'Md', name: 'Mendelevium', series: 'actinoid', category: 'actinoid'},
+            {num: 102, symbol: 'No', name: 'Nobelium', series: 'actinoid', category: 'actinoid'},
+            {num: 103, symbol: 'Lr', name: 'Lawrencium', series: 'actinoid', category: 'actinoid'},
+        ];
+
+        function createElementBox(el) {
+            const div = document.createElement('div');
+            div.className = `element ${el.category}`;
+            if (el.col) div.style.gridColumn = el.col;
+            if (el.row) div.style.gridRow = el.row;
+            div.innerHTML = `
+                <div class="atomic-number">${el.num}</div>
+                <div class="symbol">${el.symbol}</div>
+                <div class="name">${el.name}</div>
+            `;
+            div.title = `${el.name} (${el.symbol})`;
+            return div;
+        }
+
+        function initPeriodicTable() {
+            const mainTable = document.getElementById('mainTable');
+            const lanthanoid = document.getElementById('lanthanoid');
+            const actinoid = document.getElementById('actinoid');
+
+            elements.forEach(el => {
+                if (el.series === 'lanthanoid') {
+                    lanthanoid.appendChild(createElementBox(el));
+                } else if (el.series === 'actinoid') {
+                    actinoid.appendChild(createElementBox(el));
+                } else {
+                    mainTable.appendChild(createElementBox(el));
+                }
+            });
+        }
+
+        initPeriodicTable();
+    </script>
+</body>
+</html>

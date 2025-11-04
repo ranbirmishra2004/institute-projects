@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Certificate Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .preview-section {
+            position: relative;
+        }
+
+        .certificate-preview {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        #certificate {
+            width: 100%;
+            height: 600px;
+            background: white;
+            position: relative;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .cert-border {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 3px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .cert-border::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid #764ba2;
+        }
+
+        .cert-content {
+            position: relative;
+            padding: 60px;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cert-header {
+            margin-bottom: 20px;
+        }
+
+        .cert-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .cert-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cert-type {
+            color: #667eea;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .cert-body {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .cert-text {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .cert-recipient {
+            font-size: 2.5em;
+            color: #333;
+            font-weight: bold;
+            margin: 20px 0;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .cert-description {
+            font-size: 1.1em;
+            color: #555;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .cert-footer {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 40px;
+        }
+
+        .signature-block {
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 2px solid #333;
+            width: 200px;
+            margin: 10px auto;
+            padding-top: 5px;
+        }
+
+        .signature-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .signature-title {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cert-date {
+            color: #666;
+            margin-top: 20px;
+        }
+
+        .cert-id {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .color-picker-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate, #certificate * {
+                visibility: visible;
+            }
+            #certificate {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 6em;
+            color: rgba(102, 126, 234, 0.05);
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .cert-seal {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            width: 80px;
+            height: 80px;
+            border: 3px solid #d4af37;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #f4e4c1 0%, #d4af37 100%);
+            font-size: 12px;
+            font-weight: bold;
+            color: #8b6914;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Certificate Generator</h1>
+            <p>Create Professional Certificates in Seconds</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px;">Certificate Details</h2>
+                
+                <div class="form-group">
+                    <label for="certType">Certificate Type</label>
+                    <select id="certType">
+                        <option value="academic">Academic Certificate</option>
+                        <option value="professional">Professional / Skill Certificate</option>
+                        <option value="employment">Employment & Work Certificate</option>
+                        <option value="achievement">Achievement / Participation Certificate</option>
+                        <option value="technical">Technical & IT Certificate</option>
+                        <option value="government">Government-Issued Certificate</option>
+                        <option value="training">Training & Workshop Certificate</option>
+                        <option value="health">Health & Safety Certificate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recipientName">Recipient Name</label>
+                    <input type="text" id="recipientName" placeholder="Enter recipient name" value="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="courseName">Course/Achievement Name</label>
+                    <input type="text" id="courseName" placeholder="Enter course or achievement" value="Web Development">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Enter certificate description">for successfully completing the comprehensive training program and demonstrating excellence in the field</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="organization">Organization Name</label>
+                    <input type="text" id="organization" placeholder="Enter organization name" value="Tech Academy">
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Issue Date</label>
+                    <input type="date" id="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="signatory1">Signatory Name 1</label>
+                    <input type="text" id="signatory1" placeholder="First signatory" value="Dr. Sarah Johnson">
+                </div>
+
+                <div class="form-group">
+                    <label for="title1">Title 1</label>
+                    <input type="text" id="title1" placeholder="Title" value="Director">
+                </div>
+
+                <div class="form-group">
+                    <label for="signatory2">Signatory Name 2</label>
+                    <input type="text" id="signatory2" placeholder="Second signatory" value="Michael Smith">
+                </div>
+
+                <div class="form-group">
+                    <label for="title2">Title 2</label>
+                    <input type="text" id="title2" placeholder="Title" value="Program Coordinator">
+                </div>
+
+                <div class="form-group">
+                    <label>Color Scheme</label>
+                    <div class="color-picker-group">
+                        <div>
+                            <label for="primaryColor" style="font-size: 0.9em;">Primary</label>
+                            <input type="color" id="primaryColor" value="#667eea">
+                        </div>
+                        <div>
+                            <label for="secondaryColor" style="font-size: 0.9em;">Secondary</label>
+                            <input type="color" id="secondaryColor" value="#764ba2">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="updateCertificate()">Update Certificate</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Reset Form</button>
+            </div>
+
+            <div class="preview-section">
+                <h2 style="margin-bottom: 20px;">Certificate Preview</h2>
+                <div class="certificate-preview">
+                    <div id="certificate">
+                        <div class="watermark">CERTIFIED</div>
+                        <div class="cert-border"></div>
+                        <div class="cert-content">
+                            <div class="cert-header">
+                                <div class="cert-logo" id="certLogo">🎓</div>
+                                <div class="cert-title">Certificate of Achievement</div>
+                                <div class="cert-type" id="certTypeDisplay">Academic Certificate</div>
+                            </div>
+                            
+                            <div class="cert-body">
+                                <div class="cert-text">This is to certify that</div>
+                                <div class="cert-recipient" id="displayName">John Doe</div>
+                                <div class="cert-description" id="displayDescription">
+                                    has successfully completed <strong id="displayCourse">Web Development</strong><br>
+                                    <span id="displayDesc">for successfully completing the comprehensive training program and demonstrating excellence in the field</span>
+                                </div>
+                                <div class="cert-text" id="displayOrg">Awarded by Tech Academy</div>
+                            </div>
+                            
+                            <div class="cert-footer">
+                                <div class="signature-block">
+                                    <div class="signature-line">
+                                        <div class="signature-name" id="displaySign1">Dr. Sarah Johnson</div>
+                                        <div class="signature-title" id="displayTitle1">Director</div>
+                                    </div>
+                                </div>
+                                <div class="signature-block">
+                                    <div class="signature-line">
+                                        <div class="signature-name" id="displaySign2">Michael Smith</div>
+                                        <div class="signature-title" id="displayTitle2">Program Coordinator</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="cert-date" id="displayDate">Date: October 28, 2025</div>
+                            <div class="cert-seal">
+                                <div>OFFICIAL<br>SEAL</div>
+                            </div>
+                            <div class="cert-id" id="certId">Certificate ID: CERT-2025-001</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn" onclick="downloadCertificate()">📥 Download PNG</button>
+                    <button class="btn" onclick="printCertificate()">🖨 Print Certificate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        const certTypeData = {
+            academic: {
+                title: 'Certificate of Achievement',
+                emoji: '🎓',
+                prefix: 'Academic Certificate'
+            },
+            professional: {
+                title: 'Professional Certificate',
+                emoji: '💼',
+                prefix: 'Professional Skill Certificate'
+            },
+            employment: {
+                title: 'Employment Certificate',
+                emoji: '🏢',
+                prefix: 'Work Certificate'
+            },
+            achievement: {
+                title: 'Certificate of Participation',
+                emoji: '🏆',
+                prefix: 'Achievement Certificate'
+            },
+            technical: {
+                title: 'Technical Certificate',
+                emoji: '💻',
+                prefix: 'IT Certification'
+            },
+            government: {
+                title: 'Official Certificate',
+                emoji: '🏛',
+                prefix: 'Government Certificate'
+            },
+            training: {
+                title: 'Training Certificate',
+                emoji: '📚',
+                prefix: 'Workshop Certificate'
+            },
+            health: {
+                title: 'Safety Certificate',
+                emoji: '🛡',
+                prefix: 'Health & Safety Certificate'
+            }
+        };
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        }
+
+        function generateCertId() {
+            const year = new Date().getFullYear();
+            const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            return `CERT-${year}-${random}`;
+        }
+
+        function updateCertificate() {
+            const certType = document.getElementById('certType').value;
+            const typeData = certTypeData[certType];
+            
+            document.querySelector('.cert-title').textContent = typeData.title;
+            document.getElementById('certLogo').textContent = typeData.emoji;
+            document.getElementById('certTypeDisplay').textContent = typeData.prefix;
+            
+            document.getElementById('displayName').textContent = document.getElementById('recipientName').value || 'John Doe';
+            document.getElementById('displayCourse').textContent = document.getElementById('courseName').value || 'Course Name';
+            document.getElementById('displayDesc').textContent = document.getElementById('description').value || 'Description';
+            document.getElementById('displayOrg').textContent =` Awarded by ${document.getElementById('organization').value || 'Organization'}`;
+            
+            const dateInput = document.getElementById('date').value;
+            const formattedDate = dateInput ? new Date(dateInput).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            }) : new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('displayDate').textContent = `Date: ${formattedDate}`;
+            
+            document.getElementById('displaySign1').textContent = document.getElementById('signatory1').value || 'Signatory 1';
+            document.getElementById('displayTitle1').textContent = document.getElementById('title1').value || 'Title';
+            document.getElementById('displaySign2').textContent = document.getElementById('signatory2').value || 'Signatory 2';
+            document.getElementById('displayTitle2').textContent = document.getElementById('title2').value || 'Title';
+            
+            const primaryColor = document.getElementById('primaryColor').value;
+            const secondaryColor = document.getElementById('secondaryColor').value;
+            
+            document.querySelector('.cert-border').style.borderColor = primaryColor;
+            document.querySelector('.cert-border::before') ? 
+                document.querySelector('.cert-border::before').style.borderColor = secondaryColor : null;
+            document.getElementById('certLogo').style.background =` linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+            document.getElementById('certTypeDisplay').style.color = primaryColor;
+            document.querySelector('.cert-recipient').style.borderColor = primaryColor;
+            
+            document.getElementById('certId').textContent = `Certificate ID: ${generateCertId()}`;
+        }
+
+        function resetForm() {
+            document.getElementById('recipientName').value = 'John Doe';
+            document.getElementById('courseName').value = 'Web Development';
+            document.getElementById('description').value = 'for successfully completing the comprehensive training program and demonstrating excellence in the field';
+            document.getElementById('organization').value = 'Tech Academy';
+            document.getElementById('signatory1').value = 'Dr. Sarah Johnson';
+            document.getElementById('title1').value = 'Director';
+            document.getElementById('signatory2').value = 'Michael Smith';
+            document.getElementById('title2').value = 'Program Coordinator';
+            document.getElementById('certType').value = 'academic';
+            document.getElementById('primaryColor').value = '#667eea';
+            document.getElementById('secondaryColor').value = '#764ba2';
+            setDefaultDate();
+            updateCertificate();
+        }
+
+        function downloadCertificate() {
+            const certificate = document.getElementById('certificate');
+            
+            html2canvas(certificate, {
+                scale: 3,
+                backgroundColor: '#ffffff',
+                logging: false,
+                width: certificate.offsetWidth,
+                height: certificate.offsetHeight
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const recipientName = document.getElementById('recipientName').value.replace(/\s+/g, '_');
+                link.download = `Certificate_${recipientName}_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function printCertificate() {
+            window.print();
+        }
+
+        document.getElementById('certType').addEventListener('change', updateCertificate);
+        document.getElementById('recipientName').addEventListener('input', updateCertificate);
+        document.getElementById('courseName').addEventListener('input', updateCertificate);
+        document.getElementById('description').addEventListener('input', updateCertificate);
+        document.getElementById('organization').addEventListener('input', updateCertificate);
+        document.getElementById('date').addEventListener('change', updateCertificate);
+        document.getElementById('signatory1').addEventListener('input', updateCertificate);
+        document.getElementById('title1').addEventListener('input', updateCertificate);
+        document.getElementById('signatory2').addEventListener('input', updateCertificate);
+        document.getElementById('title2').addEventListener('input', updateCertificate);
+        document.getElementById('primaryColor').addEventListener('input', updateCertificate);
+        document.getElementById('secondaryColor').addEventListener('input', updateCertificate);
+
+        setDefaultDate();
+        updateCertificate();
+    </script>
+</body>
+</html>

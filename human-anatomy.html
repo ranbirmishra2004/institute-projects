@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Body Atlas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .search-filter-container {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .search-box:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 15px rgba(102,126,234,0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            font-size: 4em;
+            color: white;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .card-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-function {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: white;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-icon {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .modal-section p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .stats {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🫀 Human Body Atlas</h1>
+            <p class="subtitle">Explore 100+ Body Parts with Detailed Information</p>
+        </header>
+
+        <div class="search-filter-container">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search body parts...">
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all">All Parts</button>
+                <button class="filter-btn" data-category="Head & Neck">Head & Neck</button>
+                <button class="filter-btn" data-category="Torso">Torso</button>
+                <button class="filter-btn" data-category="Upper Limbs">Upper Limbs</button>
+                <button class="filter-btn" data-category="Lower Limbs">Lower Limbs</button>
+                <button class="filter-btn" data-category="Internal Organs">Internal Organs</button>
+                <button class="filter-btn" data-category="Sensory">Sensory</button>
+            </div>
+        </div>
+
+        <div class="grid" id="bodyPartsGrid"></div>
+        
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-close" onclick="closeModal()">&times;</div>
+                <div class="modal-icon" id="modalIcon"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const bodyParts = [
+            { name: "Brain", icon: "🧠", category: "Head & Neck", description: "The command center of the nervous system", function: "Controls thought, memory, emotion, touch, motor skills, vision, breathing, temperature, hunger and every process that regulates our body", details: "The brain weighs about 3 pounds and contains around 86 billion neurons. It uses 20% of the body's energy despite being only 2% of body weight.", structure: "Divided into cerebrum (85% of brain), cerebellum, and brainstem. Protected by skull and three layers of meninges.", disorders: "Alzheimer's disease, Parkinson's, stroke, epilepsy, brain tumors, concussions, migraines", location: "Inside the skull, above the spinal cord and behind the face", size: "Average adult: 1,300-1,400 grams, about 15 cm long" },
+            { name: "Heart", icon: "❤", category: "Torso", description: "Muscular organ that pumps blood", function: "Pumps oxygenated blood throughout the body and returns deoxygenated blood to the lungs", details: "Beats approximately 100,000 times per day, pumping about 2,000 gallons of blood. The heart has four chambers: two atria and two ventricles.", structure: "Four chambers (right/left atrium and ventricle), four valves (tricuspid, pulmonary, mitral, aortic), surrounded by pericardium", disorders: "Heart attack, heart failure, arrhythmia, coronary artery disease, valve disease, cardiomyopathy", location: "Center-left of chest, between the lungs, behind and slightly left of the sternum", size: "Fist-sized, about 12 cm long, 8 cm wide, weighs 250-350 grams" },
+            { name: "Lungs", icon: "🫁", category: "Torso", description: "Respiratory organs for gas exchange", function: "Facilitate oxygen intake and carbon dioxide removal from the blood", details: "Adults breathe about 20,000 times per day. The total surface area of the lungs is roughly the same size as a tennis court.", structure: "Right lung has 3 lobes, left has 2 (to make room for heart). Contains bronchi, bronchioles, and 300 million alveoli", disorders: "Pneumonia, asthma, COPD, lung cancer, tuberculosis, pulmonary embolism, bronchitis", location: "Inside the rib cage, on either side of the heart in the chest cavity", size: "Right lung slightly larger than left, combined weight about 1.3 kg, capacity 4-6 liters" },
+            { name: "Liver", icon: "🫀", category: "Internal Organs", description: "Largest internal organ", function: "Filters blood, produces bile for digestion, stores nutrients, and detoxifies harmful substances", details: "Performs over 500 different functions and can regenerate itself. Weighs about 3 pounds in adults.", structure: "Divided into right and left lobes, contains hepatocytes (liver cells), bile ducts, and blood vessels. Dual blood supply from hepatic artery and portal vein", disorders: "Hepatitis, cirrhosis, fatty liver disease, liver cancer, jaundice, hemochromatosis", location: "Upper right abdomen, beneath the diaphragm, above stomach and right kidney", size: "Largest gland: 21-22.5 cm wide, 15-17.5 cm tall, weighs 1.4-1.6 kg" },
+            { name: "Stomach", icon: "🫃", category: "Internal Organs", description: "Digestive organ", function: "Breaks down food using acids and enzymes, begins protein digestion", details: "Can hold up to 1.5 liters of food and liquid. Produces hydrochloric acid strong enough to dissolve metal." },
+            { name: "Kidneys", icon: "🫘", category: "Internal Organs", description: "Bean-shaped excretory organs", function: "Filter waste from blood, regulate blood pressure, produce urine, and balance electrolytes", details: "Filter about 200 quarts of blood daily to produce about 2 quarts of urine. You can live normally with just one kidney." },
+            { name: "Eyes", icon: "👁", category: "Sensory", description: "Organs of vision", function: "Detect light and convert it into electrical signals that the brain interprets as images", details: "Can distinguish approximately 10 million different colors. The eye muscles are the most active muscles in the body." },
+            { name: "Ears", icon: "👂", category: "Sensory", description: "Organs of hearing and balance", function: "Detect sound waves and maintain balance and spatial orientation", details: "Can detect sounds ranging from 20 Hz to 20,000 Hz. The smallest bones in the body are in the ear." },
+            { name: "Nose", icon: "👃", category: "Sensory", description: "Organ of smell and breathing", function: "Detects odors, filters and warms air before it enters the lungs", details: "Can remember 50,000 different scents. The sense of smell is closely linked to memory." },
+            { name: "Tongue", icon: "👅", category: "Sensory", description: "Muscular organ for taste", function: "Detects tastes, manipulates food for chewing and swallowing, aids in speech", details: "Contains about 10,000 taste buds that regenerate every 2 weeks. The strongest muscle relative to its size." },
+            { name: "Skin", icon: "🧴", category: "Torso", description: "Largest organ of the body", function: "Protects internal organs, regulates temperature, enables sensation of touch", details: "Covers about 20 square feet in adults, weighs about 8 pounds. Sheds about 30,000 dead cells every minute." },
+            { name: "Skull", icon: "💀", category: "Head & Neck", description: "Bony structure of the head", function: "Protects the brain, supports facial structure, provides attachment for muscles", details: "Composed of 22 bones. The only moving bone in the skull is the mandible (jaw)." },
+            { name: "Spine", icon: "🦴", category: "Torso", description: "Vertebral column", function: "Supports body weight, protects spinal cord, enables flexible movement", details: "Consists of 33 vertebrae: 7 cervical, 12 thoracic, 5 lumbar, 5 fused sacral, and 4 fused coccygeal." },
+            { name: "Ribs", icon: "🦴", category: "Torso", description: "Curved bones forming chest cavity", function: "Protect heart and lungs, assist in breathing", details: "Humans typically have 24 ribs (12 pairs). The first 7 pairs are called 'true ribs'." },
+            { name: "Pelvis", icon: "🦴", category: "Torso", description: "Hip bone structure", function: "Supports spine, protects abdominal organs, connects legs to torso", details: "Made of three bones that fuse during adolescence: ilium, ischium, and pubis." },
+            { name: "Femur", icon: "🦴", category: "Lower Limbs", description: "Thighbone", function: "Supports body weight, enables leg movement, produces blood cells", details: "The longest and strongest bone in the body. Can support up to 30 times the weight of a person's body." },
+            { name: "Tibia", icon: "🦴", category: "Lower Limbs", description: "Shinbone", function: "Bears body weight, provides attachment for muscles", details: "The second longest bone after the femur. Also called the shinbone." },
+            { name: "Fibula", icon: "🦴", category: "Lower Limbs", description: "Calf bone", function: "Supports ankle, provides muscle attachment", details: "The slender bone on the outside of the lower leg. Bears only about 17% of body weight." },
+            { name: "Patella", icon: "🦵", category: "Lower Limbs", description: "Kneecap", function: "Protects knee joint, increases leverage of thigh muscles", details: "A sesamoid bone that develops within the tendon of the quadriceps muscle." },
+            { name: "Humerus", icon: "🦴", category: "Upper Limbs", description: "Upper arm bone", function: "Connects shoulder to elbow, enables arm movement", details: "The longest bone of the upper extremity. The funny bone sensation comes from the ulnar nerve running along it." },
+            { name: "Radius", icon: "🦴", category: "Upper Limbs", description: "Forearm bone (thumb side)", function: "Enables wrist and hand rotation, supports forearm", details: "Works with the ulna to allow pronation and supination of the forearm." },
+            { name: "Ulna", icon: "🦴", category: "Upper Limbs", description: "Forearm bone (pinky side)", function: "Forms elbow joint, stabilizes forearm", details: "The longer of the two forearm bones. The olecranon process forms the point of the elbow." },
+            { name: "Clavicle", icon: "🦴", category: "Upper Limbs", description: "Collarbone", function: "Connects arm to body, protects nerves and blood vessels", details: "One of the most commonly fractured bones. S-shaped bone that acts as a strut between shoulder blade and sternum." },
+            { name: "Scapula", icon: "🦴", category: "Upper Limbs", description: "Shoulder blade", function: "Provides attachment for arm and back muscles, enables shoulder movement", details: "A flat, triangular bone. Provides attachment for 17 different muscles." },
+            { name: "Sternum", icon: "🦴", category: "Torso", description: "Breastbone", function: "Protects heart and lungs, connects ribs", details: "A flat bone in the center of the chest. In CPR, compressions are applied to the sternum." },
+            { name: "Mandible", icon: "🦷", category: "Head & Neck", description: "Lower jawbone", function: "Enables chewing, supports lower teeth, aids in speech", details: "The largest and strongest bone of the face. The only movable bone of the skull." },
+            { name: "Maxilla", icon: "🦷", category: "Head & Neck", description: "Upper jawbone", function: "Forms upper jaw, supports upper teeth, forms part of eye sockets", details: "A fusion of two bones that meet in the midline. Contains the maxillary sinus." },
+            { name: "Teeth", icon: "🦷", category: "Head & Neck", description: "Hard structures in the mouth", function: "Break down food mechanically, aid in speech", details: "Adults have 32 teeth: 8 incisors, 4 canines, 8 premolars, and 12 molars. Tooth enamel is the hardest substance in the body." },
+            { name: "Esophagus", icon: "🫁", category: "Internal Organs", description: "Food pipe", function: "Transports food from mouth to stomach using peristaltic waves", details: "About 25 cm long. Takes about 8 seconds for food to travel through it." },
+            { name: "Small Intestine", icon: "🌀", category: "Internal Organs", description: "Digestive tube", function: "Absorbs nutrients and minerals from food", details: "About 20 feet long. Has a surface area of about 2,700 square feet due to villi and microvilli." },
+            { name: "Large Intestine", icon: "🌀", category: "Internal Organs", description: "Colon", function: "Absorbs water, forms and stores feces", details: "About 5 feet long. Contains trillions of beneficial bacteria that aid digestion." },
+            { name: "Pancreas", icon: "🫀", category: "Internal Organs", description: "Glandular organ", function: "Produces insulin and digestive enzymes", details: "About 6 inches long. Produces 1-2 liters of pancreatic juice daily." },
+            { name: "Gallbladder", icon: "💚", category: "Internal Organs", description: "Small digestive organ", function: "Stores and concentrates bile for fat digestion", details: "About 3-4 inches long. Can store 30-50 ml of bile. Can be surgically removed if necessary." },
+            { name: "Spleen", icon: "🫀", category: "Internal Organs", description: "Lymphatic organ", function: "Filters blood, removes old red blood cells, stores platelets and white blood cells", details: "Located in the upper left abdomen. Can be removed without major consequences." },
+            { name: "Bladder", icon: "💧", category: "Internal Organs", description: "Muscular sac", function: "Stores urine until urination", details: "Can hold 400-600 ml of urine. The urge to urinate occurs when it's about half full." },
+            { name: "Urethra", icon: "💧", category: "Internal Organs", description: "Tube for urine", function: "Transports urine from bladder out of body", details: "Length varies: about 20 cm in males, 4 cm in females." },
+            { name: "Thyroid Gland", icon: "🦋", category: "Head & Neck", description: "Butterfly-shaped gland", function: "Produces hormones that regulate metabolism, growth, and development", details: "Located in the neck. Produces T3 and T4 hormones. Requires iodine to function properly." },
+            { name: "Adrenal Glands", icon: "⚡", category: "Internal Organs", description: "Endocrine glands", function: "Produce stress hormones (adrenaline, cortisol) and regulate metabolism", details: "Located on top of each kidney. Each has two parts: cortex and medulla." },
+            { name: "Pituitary Gland", icon: "💫", category: "Head & Neck", description: "Master gland", function: "Controls other endocrine glands, regulates growth and metabolism", details: "Pea-sized gland at the base of the brain. Often called the 'master gland' because it controls other glands." },
+            { name: "Trachea", icon: "🫁", category: "Torso", description: "Windpipe", function: "Provides air passage to lungs, filters air", details: "About 4-5 inches long. Reinforced with C-shaped cartilage rings." },
+            { name: "Bronchi", icon: "🌳", category: "Torso", description: "Airways in lungs", function: "Distribute air to lung tissue", details: "Divide into smaller bronchioles. The bronchi contain cilia that sweep mucus and debris upward." },
+            { name: "Diaphragm", icon: "💪", category: "Torso", description: "Breathing muscle", function: "Primary muscle of respiration, separates chest from abdomen", details: "Dome-shaped muscle. Contracts and flattens during inhalation." },
+            { name: "Biceps", icon: "💪", category: "Upper Limbs", description: "Upper arm muscle", function: "Flexes elbow, rotates forearm", details: "Has two heads: long and short. One of the most well-known muscles in the body." },
+            { name: "Triceps", icon: "💪", category: "Upper Limbs", description: "Back of upper arm muscle", function: "Extends elbow, straightens arm", details: "Has three heads: long, lateral, and medial. Antagonist to the biceps." },
+            { name: "Deltoid", icon: "💪", category: "Upper Limbs", description: "Shoulder muscle", function: "Raises and rotates arm", details: "Triangular muscle covering the shoulder. Named after the Greek letter delta (Δ)." },
+            { name: "Pectoralis Major", icon: "💪", category: "Torso", description: "Chest muscle", function: "Moves arm across body, rotates arm inward", details: "Large, fan-shaped muscle. Commonly called 'pecs'. Used in pushing movements." },
+            { name: "Latissimus Dorsi", icon: "💪", category: "Torso", description: "Back muscle", function: "Pulls arm downward and backward, rotates arm inward", details: "The widest muscle in the body. Commonly called 'lats'. Used in pulling movements." },
+            { name: "Abdominals", icon: "💪", category: "Torso", description: "Core muscles", function: "Flex spine, support posture, protect organs", details: "Includes rectus abdominis ('six-pack'), external and internal obliques, and transversus abdominis." },
+            { name: "Quadriceps", icon: "💪", category: "Lower Limbs", description: "Front thigh muscles", function: "Extend knee, stabilize patella", details: "Consists of four muscles: rectus femoris, vastus lateralis, vastus medialis, vastus intermedius." },
+            { name: "Hamstrings", icon: "💪", category: "Lower Limbs", description: "Back thigh muscles", function: "Flex knee, extend hip", details: "Consists of three muscles: biceps femoris, semitendinosus, semimembranosus." },
+            { name: "Gastrocnemius", icon: "💪", category: "Lower Limbs", description: "Calf muscle", function: "Plantarflexes foot (points toes down), flexes knee", details: "Forms the bulge of the calf. Works with the soleus muscle." },
+            { name: "Gluteus Maximus", icon: "💪", category: "Lower Limbs", description: "Buttock muscle", function: "Extends and rotates hip, helps maintain upright posture", details: "The largest and most superficial of the three gluteal muscles. One of the strongest muscles in the body." },
+            { name: "Trapezius", icon: "💪", category: "Torso", description: "Upper back and neck muscle", function: "Moves shoulders, supports arms, extends neck", details: "Kite-shaped muscle. Named for its trapezoid shape." },
+            { name: "Blood", icon: "🩸", category: "Internal Organs", description: "Liquid connective tissue", function: "Transports oxygen, nutrients, hormones, and waste; defends against disease", details: "Adults have about 5 liters of blood. Composed of plasma, red cells, white cells, and platelets." },
+            { name: "Red Blood Cells", icon: "🔴", category: "Internal Organs", description: "Oxygen carriers", function: "Transport oxygen from lungs to tissues and carbon dioxide back to lungs", details: "About 25 trillion in the body. Live for about 120 days. Contain hemoglobin." },
+            { name: "White Blood Cells", icon: "⚪", category: "Internal Organs", description: "Immune cells", function: "Defend body against infections and foreign substances", details: "Include lymphocytes, neutrophils, monocytes, eosinophils, and basophils." },
+            { name: "Platelets", icon: "🩹", category: "Internal Organs", description: "Blood clotting cells", function: "Form clots to stop bleeding", details: "Actually cell fragments, not complete cells. About 150,000-400,000 per microliter of blood." },
+            { name: "Bone Marrow", icon: "🦴", category: "Internal Organs", description: "Soft tissue in bones", function: "Produces blood cells, stores fat", details: "Red marrow produces blood cells; yellow marrow stores fat. Found in hip bones, ribs, sternum, and vertebrae." },
+            { name: "Lymph Nodes", icon: "🫘", category: "Internal Organs", description: "Small immune organs", function: "Filter lymph, produce and store white blood cells", details: "About 600 in the body. Swell when fighting infection." },
+            { name: "Thymus", icon: "💜", category: "Internal Organs", description: "Immune gland", function: "Produces T-lymphocytes (T-cells) for immune function", details: "Located behind the sternum. Largest in childhood, gradually shrinks with age." },
+            { name: "Appendix", icon: "🫀", category: "Internal Organs", description: "Small pouch in large intestine", function: "May play role in immune function and gut bacteria", details: "About 3.5 inches long. Can be surgically removed if infected (appendicitis)." },
+            { name: "Nails", icon: "💅", category: "Upper Limbs", description: "Hard protective coverings", function: "Protect fingertips and toes, assist in picking up objects", details: "Made of keratin. Grow about 3.5 mm per month. Fingernails grow faster than toenails." },
+            { name: "Hair", icon: "💇", category: "Head & Neck", description: "Protein filaments", function: "Regulate temperature, protect scalp, sensory function", details: "Made of keratin. Grows about 6 inches per year. The average person has 100,000 hairs on their head." },
+            { name: "Eyebrows", icon: "🤨", category: "Head & Neck", description: "Hair above eyes", function: "Prevent sweat and debris from entering eyes, aid in facial expression", details: "Help with facial recognition and non-verbal communication." },
+            { name: "Eyelashes", icon: "👁", category: "Head & Neck", description: "Hair on eyelids", function: "Protect eyes from debris, trigger blink reflex", details: "Upper lid has about 200 lashes, lower lid about 100. Last about 3 months before falling out." },
+            { name: "Cornea", icon: "👁", category: "Sensory", description: "Clear front of eye", function: "Refracts light, protects eye structures", details: "The only tissue in the body with no blood vessels. Gets oxygen directly from air." },
+            { name: "Iris", icon: "👁", category: "Sensory", description: "Colored part of eye", function: "Controls pupil size, regulates light entering eye", details: "Unique for each person, like fingerprints. Color determined by melanin content." },
+            { name: "Pupil", icon: "👁", category: "Sensory", description: "Opening in center of iris", function: "Allows light to enter eye", details: "Dilates in dim light, constricts in bright light. Can change size in less than a second." },
+            { name: "Retina", icon: "👁", category: "Sensory", description: "Light-sensitive tissue", function: "Converts light into neural signals for the brain", details: "Contains about 120 million rods and 6 million cones. Rods detect light/dark, cones detect color." },
+            { name: "Lens", icon: "👁", category: "Sensory", description: "Transparent structure in eye", function: "Focuses light onto retina", details: "Can change shape to focus on objects at different distances. Becomes less flexible with age." },
+            { name: "Optic Nerve", icon: "🧠", category: "Sensory", description: "Nerve connecting eye to brain", function: "Transmits visual information from retina to brain", details: "Contains about 1.2 million nerve fibers. Blind spot exists where nerve exits the eye." },
+            { name: "Eardrum", icon: "👂", category: "Sensory", description: "Tympanic membrane", function: "Vibrates in response to sound waves, transmits vibrations to middle ear bones", details: "About 0.1 mm thick. Can rupture from loud sounds or pressure changes." },
+            { name: "Cochlea", icon: "🐚", category: "Sensory", description: "Spiral-shaped hearing organ", function: "Converts sound vibrations into electrical signals", details: "Shaped like a snail shell. Contains about 15,000 hair cells that detect sound." },
+            { name: "Semicircular Canals", icon: "〰", category: "Sensory", description: "Balance organs in inner ear", function: "Detect rotational movement and maintain balance", details: "Three fluid-filled loops oriented in different planes. Work with the vestibule." },
+            { name: "Olfactory Bulb", icon: "👃", category: "Sensory", description: "Smell processing center", function: "Processes smell information and sends it to brain", details: "Located above nasal cavity, below frontal lobe. Directly connected to limbic system (emotion/memory)." },
+            { name: "Taste Buds", icon: "👅", category: "Sensory", description: "Sensory organs on tongue", function: "Detect five basic tastes: sweet, sour, salty, bitter, umami", details: "About 10,000 taste buds, mostly on tongue but also on palate and throat. Replace every 10-14 days." },
+            { name: "Larynx", icon: "🗣", category: "Head & Neck", description: "Voice box", function: "Produces sound, protects airway during swallowing", details: "Contains vocal cords. Larger in males, causing deeper voice. The Adam's apple is part of the larynx." },
+            { name: "Pharynx", icon: "🫁", category: "Head & Neck", description: "Throat", function: "Passageway for food and air, aids in speech", details: "About 5 inches long. Divided into nasopharynx, oropharynx, and laryngopharynx." },
+            { name: "Salivary Glands", icon: "💧", category: "Head & Neck", description: "Saliva-producing glands", function: "Produce saliva for digestion and mouth lubrication", details: "Three major pairs: parotid, submandibular, sublingual. Produce 0.5-1.5 liters of saliva daily." },
+            { name: "Tonsils", icon: "🫐", category: "Head & Neck", description: "Lymphoid tissue", function: "Trap bacteria and viruses, produce antibodies", details: "Part of first line of immune defense. Can be removed if chronically infected." },
+            { name: "Uvula", icon: "💧", category: "Head & Neck", description: "Hanging tissue in throat", function: "Helps close nasal passage during swallowing, aids in speech", details: "The small fleshy extension at the back of the soft palate. Vibrates during snoring." },
+            { name: "Carpals", icon: "✋", category: "Upper Limbs", description: "Wrist bones", function: "Enable wrist movement and flexibility", details: "Eight small bones arranged in two rows. Named scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate." },
+            { name: "Metacarpals", icon: "✋", category: "Upper Limbs", description: "Hand bones", function: "Form palm of hand, connect wrist to fingers", details: "Five bones numbered I-V from thumb to pinky. Form the palm's structure." },
+            { name: "Phalanges (Hand)", icon: "✋", category: "Upper Limbs", description: "Finger bones", function: "Enable finger movement and dexterity", details: "14 bones in each hand: 3 in each finger, 2 in thumb. Allow for precise grasping." },
+            { name: "Tarsals", icon: "🦶", category: "Lower Limbs", description: "Ankle and heel bones", function: "Bear body weight, enable foot movement", details: "Seven bones including calcaneus (heel), talus, navicular, cuboid, and three cuneiforms." },
+            { name: "Metatarsals", icon: "🦶", category: "Lower Limbs", description: "Foot bones", function: "Support body weight, form arches of foot", details: "Five long bones numbered I-V from big toe to little toe. Help distribute body weight." },
+            { name: "Phalanges (Foot)", icon: "🦶", category: "Lower Limbs", description: "Toe bones", function: "Enable balance and movement", details: "14 bones in each foot: 3 in each small toe, 2 in big toe." },
+            { name: "Achilles Tendon", icon: "🦶", category: "Lower Limbs", description: "Largest tendon", function: "Connects calf muscles to heel, enables walking and running", details: "Strongest and thickest tendon in the body. Can withstand forces of 1,000 pounds." },
+            { name: "Rotator Cuff", icon: "💪", category: "Upper Limbs", description: "Shoulder muscle group", function: "Stabilizes shoulder, enables arm rotation", details: "Consists of four muscles: supraspinatus, infraspinatus, teres minor, subscapularis." },
+            { name: "Intervertebral Discs", icon: "🥏", category: "Torso", description: "Cushions between vertebrae", function: "Absorb shock, allow spine flexibility", details: "23 discs in the spine. Made of tough outer ring and gel-like center. Can herniate under pressure." },
+            { name: "Spinal Cord", icon: "🧠", category: "Torso", description: "Neural pathway", function: "Transmits signals between brain and body, controls reflexes", details: "About 18 inches long. Protected by vertebrae. Contains about 1 billion neurons." },
+            { name: "Nerves", icon: "⚡", category: "Internal Organs", description: "Signal transmission pathways", function: "Carry electrical signals throughout body", details: "Signals travel at speeds up to 268 mph. Body has billions of nerve cells." },
+            { name: "Cerebellum", icon: "🧠", category: "Head & Neck", description: "Little brain", function: "Coordinates movement, maintains balance and posture", details: "Located at the back of the brain. Contains more neurons than the rest of the brain combined." },
+            { name: "Cerebrum", icon: "🧠", category: "Head & Neck", description: "Largest part of brain", function: "Controls conscious thought, memory, reasoning, sensation", details: "Divided into two hemispheres and four lobes: frontal, parietal, temporal, occipital." },
+            { name: "Brainstem", icon: "🧠", category: "Head & Neck", description: "Brain's connection to spinal cord", function: "Controls automatic functions like breathing, heart rate, blood pressure", details: "Consists of midbrain, pons, and medulla oblongata. Critical for survival." },
+            { name: "Hypothalamus", icon: "🧠", category: "Head & Neck", description: "Brain regulation center", function: "Controls body temperature, hunger, thirst, sleep, emotions", details: "Almond-sized structure. Links nervous and endocrine systems." },
+            { name: "Hippocampus", icon: "🧠", category: "Head & Neck", description: "Memory center", function: "Forms and stores memories, helps with spatial navigation", details: "Seahorse-shaped structure. One of the first areas affected by Alzheimer's disease." },
+            { name: "Amygdala", icon: "🧠", category: "Head & Neck", description: "Emotion processing center", function: "Processes emotions, especially fear and pleasure", details: "Almond-shaped structure. Part of the limbic system. Important for emotional learning." },
+            { name: "Cartilage", icon: "🦴", category: "Torso", description: "Connective tissue", function: "Provides flexible support, cushions joints", details: "Found in joints, rib cage, ear, nose, throat. Doesn't contain blood vessels." },
+            { name: "Ligaments", icon: "🎗", category: "Torso", description: "Connective bands", function: "Connect bones to bones, stabilize joints", details: "Made of tough collagen fibers. Can stretch but have limited elasticity." },
+            { name: "Tendons", icon: "🎗", category: "Torso", description: "Connective cords", function: "Connect muscles to bones, transmit force", details: "Made of collagen. Can withstand significant tension. Achilles is the largest." },
+            { name: "Aorta", icon: "❤", category: "Torso", description: "Main artery", function: "Carries oxygenated blood from heart to body", details: "Largest artery in the body, about 1 inch in diameter. Extends from heart to abdomen." },
+            { name: "Vena Cava", icon: "💙", category: "Torso", description: "Major veins", function: "Return deoxygenated blood to heart", details: "Superior vena cava returns blood from upper body, inferior from lower body." },
+            { name: "Capillaries", icon: "🩸", category: "Internal Organs", description: "Tiny blood vessels", function: "Exchange oxygen, nutrients, and waste between blood and tissues", details: "Smallest blood vessels, only one cell thick. About 40,000 miles of capillaries in the body." },
+            { name: "Arteries", icon: "🔴", category: "Internal Organs", description: "Blood vessels from heart", function: "Carry oxygenated blood away from heart (except pulmonary artery)", details: "Have thick, elastic walls to handle high pressure. Pulse can be felt in arteries." },
+            { name: "Veins", icon: "💙", category: "Internal Organs", description: "Blood vessels to heart", function: "Carry deoxygenated blood to heart (except pulmonary veins)", details: "Have thinner walls than arteries. Contain valves to prevent backflow." },
+            { name: "Prostate", icon: "🫀", category: "Internal Organs", description: "Male gland", function: "Produces fluid for semen, helps control urination", details: "Walnut-sized gland. Surrounds part of the urethra. Grows throughout life." },
+            { name: "Uterus", icon: "🫄", category: "Internal Organs", description: "Female reproductive organ", function: "Nurtures developing fetus during pregnancy", details: "Pear-shaped muscular organ. Can expand to 500 times normal size during pregnancy." },
+            { name: "Ovaries", icon: "🥚", category: "Internal Organs", description: "Female reproductive glands", function: "Produce eggs and female hormones (estrogen, progesterone)", details: "Almond-sized organs. Each contains about 1 million eggs at birth." },
+            { name: "Testes", icon: "🫘", category: "Internal Organs", description: "Male reproductive glands", function: "Produce sperm and testosterone", details: "Located in scrotum. Produce millions of sperm daily. Temperature-sensitive." },
+            { name: "Pineal Gland", icon: "📍", category: "Head & Neck", description: "Endocrine gland", function: "Produces melatonin, regulates sleep-wake cycle", details: "Pea-sized gland in the brain. Sometimes called the 'third eye'." },
+            { name: "Parathyroid Glands", icon: "🦋", category: "Head & Neck", description: "Small endocrine glands", function: "Regulate calcium levels in blood and bones", details: "Four tiny glands behind thyroid. Each about the size of a grain of rice." },
+            { name: "Mammary Glands", icon: "🤱", category: "Torso", description: "Milk-producing glands", function: "Produce milk for infant nutrition", details: "Modified sweat glands. Develop fully during pregnancy and lactation." },
+            { name: "Sweat Glands", icon: "💦", category: "Torso", description: "Thermoregulation glands", function: "Produce sweat to cool body, excrete waste", details: "About 2-4 million in the body. Can produce up to 10 liters of sweat per day." },
+            { name: "Sebaceous Glands", icon: "💧", category: "Torso", description: "Oil-producing glands", function: "Produce sebum to moisturize and protect skin and hair", details: "Found everywhere except palms and soles. Most abundant on face and scalp." },
+            { name: "Epidermis", icon: "🧴", category: "Torso", description: "Outer skin layer", function: "Protects against pathogens, UV radiation, water loss", details: "Constantly renewing. Top layer consists entirely of dead cells filled with keratin." },
+            { name: "Dermis", icon: "🧴", category: "Torso", description: "Middle skin layer", function: "Contains blood vessels, nerves, hair follicles, sweat glands", details: "Thicker than epidermis. Contains collagen and elastin for strength and elasticity." },
+            { name: "Subcutaneous Tissue", icon: "🧴", category: "Torso", description: "Deep skin layer", function: "Insulates body, stores energy, cushions organs", details: "Also called hypodermis. Consists mainly of fat and connective tissue." },
+            { name: "Hair Follicles", icon: "💇", category: "Torso", description: "Hair-producing structures", function: "Produce and anchor hair", details: "About 5 million on the body, 100,000 on scalp. Grow in cycles: growth, transition, resting." }
+        ];
+
+        let filteredParts = [...bodyParts];
+        let currentCategory = 'all';
+
+        function renderCards() {
+            const grid = document.getElementById('bodyPartsGrid');
+            grid.innerHTML = '';
+            
+            filteredParts.forEach((part, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openModal(index);
+                card.innerHTML = `
+                    <div class="card-icon">${part.icon}</div>
+                    <div class="card-content">
+                        <div class="card-category">${part.category}</div>
+                        <h3 class="card-title">${part.name}</h3>
+                        <p class="card-description">${part.description}</p>
+                        <div class="card-function"><strong>Function:</strong> ${part.function}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const stats = document.getElementById('stats');
+            stats.innerHTML = `Showing ${filteredParts.length} of ${bodyParts.length} body parts;`
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            if (category === 'all') {
+                filteredParts = [...bodyParts];
+            } else {
+                filteredParts = bodyParts.filter(part => part.category === category);
+            }
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.category === category) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderCards();
+        }
+
+        function searchParts(query) {
+            const searchTerm = query.toLowerCase();
+            if (currentCategory === 'all') {
+                filteredParts = bodyParts.filter(part => 
+                    part.name.toLowerCase().includes(searchTerm) ||
+                    part.description.toLowerCase().includes(searchTerm) ||
+                    part.function.toLowerCase().includes(searchTerm) ||
+                    part.category.toLowerCase().includes(searchTerm)
+                );
+            } else {
+                filteredParts = bodyParts.filter(part => 
+                    part.category === currentCategory &&
+                    (part.name.toLowerCase().includes(searchTerm) ||
+                    part.description.toLowerCase().includes(searchTerm) ||
+                    part.function.toLowerCase().includes(searchTerm))
+                );
+            }
+            renderCards();
+        }
+
+        function openModal(index) {
+            const part = filteredParts[index];
+            document.getElementById('modalIcon').textContent = part.icon;
+            document.getElementById('modalTitle').textContent = part.name;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="modal-section">
+                    <h3>📋 Description</h3>
+                    <p>${part.description}</p>
+                </div>
+                <div class="modal-section">
+                    <h3>⚙ Function</h3>
+                    <p>${part.function}</p>
+                </div>
+                <div class="modal-section">
+                    <h3>💡 Additional Details</h3>
+                    <p>${part.details}</p>
+                </div>
+                ${part.structure ? `<div class="modal-section">
+                    <h3>🏗 Structure</h3>
+                    <p>${part.structure}</p>
+                </div>` : ''}
+                ${part.disorders ? `<div class="modal-section">
+                    <h3>⚕ Common Disorders</h3>
+                    <p>${part.disorders}</p>
+                </div>` : ''}
+                ${part.location ? `<div class="modal-section">
+                    <h3>📍 Location</h3>
+                    <p>${part.location}</p>
+                </div>` : ''}
+                ${part.size ? `<div class="modal-section">
+                    <h3>📏 Size/Dimensions</h3>
+                    <p>${part.size}</p>
+                </div>` : ''}
+                <div class="modal-section">
+                    <h3>🏷 Category</h3>
+                    <p>${part.category}</p>
+                </div>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            searchParts(e.target.value);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterByCategory(btn.dataset.category);
+            });
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') {
+                closeModal();
+            }
+        });
+
+        renderCards();
+    </script>
+</body>
+</html>

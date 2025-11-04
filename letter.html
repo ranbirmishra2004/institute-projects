@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letter Creator - All Types</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: white;
+            color: #667eea;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .editor-section, .preview-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .editor-section h3, .preview-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .letter-preview {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-height: 500px;
+            font-family: 'Times New Roman', serif;
+            line-height: 1.8;
+        }
+
+        .preview-from {
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .preview-date {
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .preview-to {
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .preview-subject {
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .preview-salutation {
+            margin: 20px 0;
+        }
+
+        .preview-body {
+            margin: 20px 0;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        .preview-closing {
+            margin-top: 30px;
+            white-space: pre-line;
+        }
+
+        .preview-signature {
+            margin-top: 50px;
+            font-weight: 600;
+            white-space: pre-line;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 968px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .letter-preview {
+                padding: 20px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .header, .tabs, .editor-section, .action-buttons {
+                display: none;
+            }
+
+            .content-wrapper {
+                grid-template-columns: 1fr;
+                padding: 0;
+            }
+
+            .preview-section {
+                background: white;
+                padding: 0;
+            }
+
+            .letter-preview {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✉ Professional Letter Creator</h1>
+            <p>Create your own letters with professional formatting</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchLetter('formal')">Formal Letter</button>
+            <button class="tab-btn" onclick="switchLetter('informal')">Informal Letter</button>
+            <button class="tab-btn" onclick="switchLetter('business')">Business Letter</button>
+            <button class="tab-btn" onclick="switchLetter('official')">Official Letter</button>
+            <button class="tab-btn" onclick="switchLetter('application')">Application Letter</button>
+            <button class="tab-btn" onclick="switchLetter('complaint')">Complaint Letter</button>
+            <button class="tab-btn" onclick="switchLetter('resignation')">Resignation Letter</button>
+            <button class="tab-btn" onclick="switchLetter('invitation')">Invitation Letter</button>
+            <button class="tab-btn" onclick="switchLetter('thank-you')">Thank You Letter</button>
+            <button class="tab-btn" onclick="switchLetter('apology')">Apology Letter</button>
+        </div>
+
+        <div class="content-wrapper">
+            <div class="editor-section">
+                <h3>✏ Create Your Letter</h3>
+                <div class="info-box" id="letterInfo"></div>
+                
+                <form id="letterForm">
+                    <div class="form-group">
+                        <label for="fromName">Your Name:</label>
+                        <input type="text" id="fromName" placeholder="John Smith">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fromAddress">Your Address:</label>
+                        <textarea id="fromAddress" placeholder="123 Street Name&#10;City, State ZIP&#10;Phone: (555) 123-4567"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date:</label>
+                        <input type="text" id="date" placeholder="October 28, 2025">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toName">Recipient Name:</label>
+                        <input type="text" id="toName" placeholder="Mr. Robert Johnson">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toAddress">Recipient Address:</label>
+                        <textarea id="toAddress" placeholder="Organization Name&#10;Department&#10;456 Street Name&#10;City, State ZIP"></textarea>
+                    </div>
+
+                    <div class="form-group" id="subjectGroup">
+                        <label for="subject">Subject:</label>
+                        <input type="text" id="subject" placeholder="Subject: Purpose of Letter">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salutation">Salutation:</label>
+                        <input type="text" id="salutation" placeholder="Dear Mr. Johnson,">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="body">Letter Body:</label>
+                        <textarea id="body" rows="8" placeholder="Write your message here...&#10;&#10;You can write multiple paragraphs.&#10;&#10;Press Enter to start a new paragraph."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="closing">Closing:</label>
+                        <input type="text" id="closing" placeholder="Sincerely,">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signature">Signature:</label>
+                        <textarea id="signature" placeholder="John Smith&#10;Job Title (if applicable)"></textarea>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-primary" onclick="updatePreview()">Update Preview</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                        <button type="button" class="btn btn-success" onclick="downloadLetter()">Download as Text</button>
+                        <button type="button" class="btn btn-primary" onclick="printLetter()">Print Letter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="preview-section">
+                <h3>👁 Preview</h3>
+                <div class="letter-preview" id="letterPreview">
+                    <div class="preview-from" id="previewFrom"></div>
+                    <div class="preview-date" id="previewDate"></div>
+                    <div class="preview-to" id="previewTo"></div>
+                    <div class="preview-subject" id="previewSubject"></div>
+                    <div class="preview-salutation" id="previewSalutation"></div>
+                    <div class="preview-body" id="previewBody"></div>
+                    <div class="preview-closing" id="previewClosing"></div>
+                    <div class="preview-signature" id="previewSignature"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const letterTemplates = {
+            formal: {
+                info: "Used for official academic or professional purposes. Maintains strict formal language and structure.",
+                fromName: "John Smith",
+                fromAddress: "123 Park Avenue\nNew York, NY 10016\nPhone: (555) 123-4567",
+                toName: "Mr. Robert Johnson",
+                toAddress: "Dean of Admissions\nHarvard University\nCambridge, MA 02138",
+                subject: "Subject: Application for Graduate Program",
+                salutation: "Dear Mr. Johnson,",
+                body: "I am writing to express my strong interest in the Master's program in Computer Science at your esteemed institution for the Fall 2026 semester.\n\nWith a Bachelor's degree in Computer Engineering and three years of professional experience, I believe I am well-prepared for this program. During my undergraduate studies, I maintained a GPA of 3.8 and received the Dean's List Award.\n\nI am particularly interested in your university's research in artificial intelligence and would be honored to contribute to ongoing projects.",
+                closing: "Thank you for considering my application.\n\nYours sincerely,",
+                signature: "John Smith",
+                showSubject: true
+            },
+            informal: {
+                info: "Personal, friendly letters to friends and family. Uses casual language and conversational tone.",
+                fromName: "",
+                fromAddress: "456 Beach Road\nMiami, FL 33139",
+                toName: "",
+                toAddress: "",
+                subject: "",
+                salutation: "Dear Sarah,",
+                body: "I hope this letter finds you in great spirits! It's been way too long since we last caught up.\n\nRemember that trip we planned? Well, I finally booked it! I'm going next month and wondered if you'd like to join me. It would be so much fun to explore together.\n\nLife here has been pretty exciting. I got that promotion at work, and I've been learning to surf on weekends. You'd laugh if you saw me trying to stand on the board!\n\nLet me know if you're free for a video call this weekend. I'd love to catch up properly.",
+                closing: "Take care and write back soon!\n\nWith love,",
+                signature: "Emma",
+                showSubject: false
+            },
+            business: {
+                info: "Professional correspondence between companies. Used for proposals, partnerships, and business communications.",
+                fromName: "",
+                fromAddress: "TechCorp Solutions Inc.\n789 Business Plaza, Suite 500\nSan Francisco, CA 94102\nPhone: (555) 987-6543\nEmail: info@techcorp.com",
+                toName: "Ms. Jennifer Martinez",
+                toAddress: "Procurement Manager\nGlobal Industries Ltd.\n1200 Commerce Street\nDallas, TX 75202",
+                subject: "Re: Proposal for Enterprise Software Solutions",
+                salutation: "Dear Ms. Martinez,",
+                body: "Thank you for your inquiry regarding our enterprise software solutions. We are pleased to submit our proposal for implementing a comprehensive customer relationship management system.\n\nOur company has successfully delivered similar projects to Fortune 500 companies, resulting in an average 40% increase in operational efficiency. We understand your requirements for cloud-based infrastructure and real-time analytics.\n\nWe propose a three-phase implementation plan over six months, with a total investment of $250,000. This includes software licensing, customization, training, and premium support.\n\nEnclosed with this letter, you will find detailed technical specifications, project timeline, and client references.",
+                closing: "We look forward to partnering with Global Industries Ltd.\n\nSincerely,",
+                signature: "Michael Chen\nVice President, Sales & Marketing\nTechCorp Solutions Inc.",
+                showSubject: true
+            },
+            official: {
+                info: "Government or institutional formal communications. Used for appointments, notifications, and official announcements.",
+                fromName: "",
+                fromAddress: "Department of Human Resources\nCity Government Office\nMunicipal Building, 2nd Floor\nChicago, IL 60601\nReference No: HR/2025/1047",
+                toName: "Mr. David Anderson",
+                toAddress: "567 Oak Street\nChicago, IL 60614",
+                subject: "Subject: Official Appointment as Senior Administrative Officer",
+                salutation: "Dear Mr. Anderson,",
+                body: "We are pleased to inform you that you have been selected for the position of Senior Administrative Officer in the Department of Public Works following the competitive examination conducted on October 15, 2025.\n\nYour appointment is subject to the following terms:\n1. Date of Joining: November 15, 2025\n2. Annual Salary: $75,000 (Grade Pay: Level 7)\n3. Probation Period: Six months\n4. Work Schedule: Monday to Friday, 9:00 AM to 5:00 PM\n\nPlease report to the Human Resources Department on November 15, 2025, at 9:00 AM with original educational certificates, experience letters, and government-issued photo identification.\n\nPlease confirm your acceptance within seven days from the date of this letter.",
+                closing: "Yours faithfully,",
+                signature: "Patricia Williams\nDirector, Human Resources\nCity Government Office",
+                showSubject: true
+            },
+            application: {
+                info: "Job application letters. Expresses interest in a position and highlights qualifications.",
+                fromName: "Sarah Johnson",
+                fromAddress: "789 Market Street\nBoston, MA 02108\nEmail: sarah.j@email.com\nPhone: (555) 234-5678",
+                toName: "Mr. James Wilson",
+                toAddress: "Hiring Manager\nInnovative Tech Corporation\n456 Innovation Drive\nSan Jose, CA 95110",
+                subject: "Subject: Application for Senior Software Engineer Position",
+                salutation: "Dear Mr. Wilson,",
+                body: "I am writing to express my interest in the Senior Software Engineer position advertised on your company website. With over 5 years of experience in full-stack development and a strong background in cloud technologies, I am confident I would be a valuable addition to your team.\n\nIn my current role at Digital Solutions Inc., I led a team of developers in creating scalable web applications that improved customer engagement by 60%. My expertise includes React, Node.js, Python, and AWS cloud services.\n\nI am particularly drawn to your company's innovative approach to solving real-world problems through technology. I am excited about the opportunity to contribute my skills to your upcoming projects.\n\nI have attached my resume for your review. I would welcome the opportunity to discuss how my experience aligns with your needs.",
+                closing: "Thank you for your consideration.\n\nSincerely,",
+                signature: "Sarah Johnson",
+                showSubject: true
+            },
+            complaint: {
+                info: "Formal complaints about products, services, or situations. States the problem and requests resolution.",
+                fromName: "Robert Miller",
+                fromAddress: "234 Consumer Lane\nAustin, TX 78701\nAccount No: 123456789",
+                toName: "Customer Service Manager",
+                toAddress: "ABC Electronics\n567 Corporate Boulevard\nDallas, TX 75201",
+                subject: "Subject: Complaint Regarding Defective Product (Order #98765)",
+                salutation: "Dear Sir/Madam,",
+                body: "I am writing to formally complain about a defective laptop I purchased from your store on October 15, 2025. The product, Model XYZ-2000, developed serious technical issues within one week of purchase.\n\nThe laptop frequently shuts down without warning, and the battery does not hold a charge for more than 30 minutes, despite being advertised with 8-hour battery life. I have attempted to resolve this issue by following your troubleshooting guide, but the problems persist.\n\nI have attached copies of the purchase receipt and warranty documentation. Under consumer protection laws, I am entitled to either a full refund or a replacement unit.\n\nI request that you address this matter within 7 business days. I can be reached at the contact information provided above.",
+                closing: "I look forward to your prompt response.\n\nYours faithfully,",
+                signature: "Robert Miller",
+                showSubject: true
+            },
+            resignation: {
+                info: "Professional notification of leaving a job. Maintains positive tone and offers transition assistance.",
+                fromName: "Emily Davis",
+                fromAddress: "",
+                toName: "Ms. Rebecca Thompson",
+                toAddress: "Director of Operations\nGlobal Marketing Solutions\n890 Business Park\nSeattle, WA 98101",
+                subject: "Subject: Resignation - Emily Davis, Marketing Manager",
+                salutation: "Dear Ms. Thompson,",
+                body: "I am writing to formally notify you of my resignation from the position of Marketing Manager at Global Marketing Solutions. My last day of work will be November 30, 2025, providing the standard two weeks' notice.\n\nThis decision was not made lightly. I have accepted a position that aligns more closely with my long-term career goals. I am grateful for the opportunities I have had during my three years with the company, particularly leading the successful product launch campaign last year.\n\nI am committed to ensuring a smooth transition. I will complete all ongoing projects and prepare comprehensive documentation for my successor. I am also available to assist in training my replacement.\n\nThank you for your mentorship and support. I have learned invaluable skills that will benefit me throughout my career.",
+                closing: "I wish the company continued success.\n\nSincerely,",
+                signature: "Emily Davis\nMarketing Manager",
+                showSubject: true
+            },
+            invitation: {
+                info: "Formal invitations to events, ceremonies, or gatherings. Provides event details and RSVP information.",
+                fromName: "",
+                fromAddress: "The Williams Family\n345 Celebration Avenue\nPhoenix, AZ 85001",
+                toName: "Mr. and Mrs. Anderson",
+                toAddress: "678 Friendship Street\nPhoenix, AZ 85002",
+                subject: "",
+                salutation: "Dear Mr. and Mrs. Anderson,",
+                body: "We are delighted to invite you to celebrate our daughter Jessica's graduation from medical school. This milestone represents years of dedication and hard work, and we would be honored to share this special moment with you.\n\nEvent Details:\nDate: December 15, 2025\nTime: 6:00 PM - 10:00 PM\nVenue: Grand Ballroom, Phoenix Convention Center\nDress Code: Semi-formal\n\nA dinner reception will follow the ceremony. We have arranged for live music and entertainment throughout the evening.\n\nPlease RSVP by December 1, 2025, by calling (555) 345-6789 or emailing williams.family@email.com. We would appreciate knowing the number of guests attending to finalize catering arrangements.",
+                closing: "We look forward to celebrating with you.\n\nWarm regards,",
+                signature: "David and Margaret Williams",
+                showSubject: false
+            },
+            'thank-you': {
+                info: "Expresses gratitude for gifts, help, hospitality, or opportunities. Shows appreciation professionally or personally.",
+                fromName: "Michael Brown",
+                fromAddress: "456 Gratitude Lane\nDenver, CO 80202",
+                toName: "Dr. Elizabeth Carter",
+                toAddress: "Department of Engineering\nColorado State University\nFort Collins, CO 80523",
+                subject: "",
+                salutation: "Dear Dr. Carter,",
+                body: "I am writing to express my sincere gratitude for the letter of recommendation you provided for my graduate school applications. Your thoughtful words and strong endorsement have been instrumental in my acceptance to the MIT Engineering program.\n\nYour mentorship throughout my undergraduate years has profoundly influenced my academic journey. The research opportunities you provided and your guidance on my senior thesis were invaluable learning experiences that prepared me for advanced studies.\n\nI am particularly grateful for the extra time you took to discuss my career goals and help me refine my research interests. Your encouragement gave me the confidence to pursue my ambitions.\n\nI hope to make you proud as I continue my academic career. I will keep you updated on my progress and look forward to staying in touch.",
+                closing: "Thank you again for your generous support.\n\nWith sincere appreciation,",
+                signature: "Michael Brown",
+                showSubject: false
+            },
+            apology: {
+                info: "Professional or personal apologies. Acknowledges mistakes, takes responsibility, and offers solutions.",
+                fromName: "Daniel Martinez",
+                fromAddress: "Sunrise Catering Services\n789 Culinary Street\nMiami, FL 33130\nPhone: (555) 567-8901",
+                toName: "Ms. Rachel Cooper",
+                toAddress: "901 Event Plaza\nMiami, FL 33131",
+                subject: "Subject: Sincere Apology for Service Issues at Your Event",
+                salutation: "Dear Ms. Cooper,",
+                body: "I am writing to offer my sincerest apologies for the service issues that occurred at your wedding reception on October 25, 2025. The delays in food service and staffing shortages were completely unacceptable and fell far short of our usual standards.\n\nI take full responsibility for these failures. Due to miscommunication within our team, we were understaffed for your event, which caused significant delays. I understand that these issues affected one of the most important days of your life, and I deeply regret the inconvenience and disappointment we caused.\n\nTo make amends, we would like to offer:\n1. A full refund of your catering charges ($3,500)\n2. Complimentary catering services for your one-year anniversary celebration\n3. A personal letter of apology to be shared with your guests if you wish\n\nWe have implemented new quality control procedures to ensure this never happens again. I would appreciate the opportunity to discuss this matter further at your convenience.",
+                closing: "Once again, I deeply apologize for failing to meet your expectations.\n\nSincerely,",
+                signature: "Daniel Martinez\nOwner, Sunrise Catering Services",
+                showSubject: true
+            }
+        };
+
+        let currentLetter = 'formal';
+
+        function switchLetter(type) {
+            currentLetter = type;
+            
+            // Update active tab
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Load template
+            loadTemplate(type);
+        }
+
+        function loadTemplate(type) {
+            const template = letterTemplates[type];
+            
+            // Update info box
+            document.getElementById('letterInfo').textContent = template.info;
+            
+            // Fill form
+            document.getElementById('fromName').value = template.fromName;
+            document.getElementById('fromAddress').value = template.fromAddress;
+            document.getElementById('date').value = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('toName').value = template.toName;
+            document.getElementById('toAddress').value = template.toAddress;
+            document.getElementById('subject').value = template.subject;
+            document.getElementById('salutation').value = template.salutation;
+            document.getElementById('body').value = template.body;
+            document.getElementById('closing').value = template.closing;
+            document.getElementById('signature').value = template.signature;
+            
+            // Show/hide subject field
+            const subjectGroup = document.getElementById('subjectGroup');
+            if (template.showSubject) {
+                subjectGroup.style.display = 'block';
+            } else {
+                subjectGroup.style.display = 'none';
+            }
+            
+            // Update preview
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const fromName = document.getElementById('fromName').value;
+            const fromAddress = document.getElementById('fromAddress').value;
+            const date = document.getElementById('date').value;
+            const toName = document.getElementById('toName').value;
+            const toAddress = document.getElementById('toAddress').value;
+            const subject = document.getElementById('subject').value;
+            const salutation = document.getElementById('salutation').value;
+            const body = document.getElementById('body').value;
+            const closing = document.getElementById('closing').value;
+            const signature = document.getElementById('signature').value;
+
+            // Update preview
+            let fromText = '';
+            if (fromName) fromText += fromName + '\n';
+            if (fromAddress) fromText += fromAddress;
+            document.getElementById('previewFrom').textContent = fromText;
+
+            document.getElementById('previewDate').textContent = date;
+
+            let toText = '';
+            if (toName) toText += toName + '\n';
+            if (toAddress) toText += toAddress;
+            document.getElementById('previewTo').textContent = toText;
+
+            const template = letterTemplates[currentLetter];
+            document.getElementById('previewSubject').textContent = template.showSubject ? subject : '';
+            document.getElementById('previewSalutation').textContent = salutation;
+            document.getElementById('previewBody').textContent = body;
+            document.getElementById('previewClosing').textContent = closing;
+            document.getElementById('previewSignature').textContent = signature;
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form?')) {
+                document.getElementById('letterForm').reset();
+                updatePreview();
+            }
+        }
+
+        function downloadLetter() {
+            const fromName = document.getElementById('fromName').value;
+            const fromAddress = document.getElementById('fromAddress').value;
+            const date = document.getElementById('date').value;
+            const toName = document.getElementById('toName').value;
+            const toAddress = document.getElementById('toAddress').value;
+            const subject = document.getElementById('subject').value;
+            const salutation = document.getElementById('salutation').value;
+            const body = document.getElementById('body').value;
+            const closing = document.getElementById('closing').value;
+            const signature = document.getElementById('signature').value;
+
+            let letterText = '';
+            if (fromName) letterText += fromName + '\n';
+            if (fromAddress) letterText += fromAddress + '\n\n';
+            if (date) letterText += date + '\n\n';
+            if (toName) letterText += toName + '\n';
+            if (toAddress) letterText += toAddress + '\n\n';
+            if (subject && letterTemplates[currentLetter].showSubject) letterText += subject + '\n\n';
+            if (salutation) letterText += salutation + '\n\n';
+            if (body) letterText += body + '\n\n';
+            if (closing) letterText += closing + '\n\n';
+            if (signature) letterText += signature;
+
+            const blob = new Blob([letterText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentLetter + '_letter.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function printLetter() {
+            window.print();
+        }
+
+        // Auto-update preview on input
+        document.getElementById('letterForm').addEventListener('input', updatePreview);
+
+        // Load initial template
+        loadTemplate('formal');
+    </script>
+</body>
+</html>

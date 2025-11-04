@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List with Alarms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .clock {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .time-date-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-date-row input {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .clear-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .tasks-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-left-color: #4caf50;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-time {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 3px;
+        }
+
+        .task-priority {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 5px;
+            flex-direction: column;
+        }
+
+        .task-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .check-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .check-btn:hover {
+            background: #45a049;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #da190b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .alarm-icon {
+            font-size: 18px;
+            margin-right: 5px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Work Schedule</h1>
+        <div class="clock" id="clock"></div>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter task (e.g., Team Meeting)">
+            
+            <div class="time-date-row">
+                <input type="date" id="dateInput">
+                <input type="time" id="timeInput">
+            </div>
+
+            <select id="priorityInput">
+                <option value="low">Priority: Low</option>
+                <option value="medium" selected>Priority: Medium</option>
+                <option value="high">Priority: High</option>
+            </select>
+
+            <div class="button-group">
+                <button class="add-btn" onclick="addTask()">+ Add Task</button>
+                <button class="clear-btn" onclick="clearAll()">Clear All</button>
+            </div>
+        </div>
+
+        <div class="tasks-container" id="tasksContainer">
+            <div class="empty-state">No tasks yet. Add one to get started!</div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let alarmAudio = null;
+        let alarmIntervals = {};
+
+        // Update clock every second
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('clock').textContent = time;
+            checkAlarms();
+        }
+
+        // Set default date and time
+        function setDefaults() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateInput').value = today;
+            
+            const hour = String(new Date().getHours() + 1).padStart(2, '0');
+            const minute = String(new Date().getMinutes()).padStart(2, '0');
+            document.getElementById('timeInput').value = `${hour}:${minute}`;
+        }
+
+        // Add task
+        function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            const date = document.getElementById('dateInput').value;
+            const time = document.getElementById('timeInput').value;
+            const priority = document.getElementById('priorityInput').value;
+
+            if (!text || !date || !time) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text,
+                date,
+                time,
+                priority,
+                completed: false
+            };
+
+            tasks.push(task);
+            renderTasks();
+            document.getElementById('taskInput').value = '';
+            showNotification('Task added successfully!');
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="empty-state">No tasks yet. Add one to get started!</div>';
+                return;
+            }
+
+            const sorted = [...tasks].sort((a, b) => {
+                const priorityOrder = { high: 0, medium: 1, low: 2 };
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+            });
+
+            container.innerHTML = sorted.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <div class="task-content">
+                        <div class="task-text">
+                            <span class="alarm-icon">🔔</span>${task.text}
+                        </div>
+                        <div class="task-time">📅 ${task.date} ⏰ ${task.time}</div>
+                        <span class="task-priority priority-${task.priority}">
+                            ${task.priority.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn check-btn" onclick="toggleTask(${task.id})">
+                            ${task.completed ? '✓ Done' : 'Done'}
+                        </button>
+                        <button class="task-btn delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        // Clear all tasks
+        function clearAll() {
+            if (confirm('Clear all tasks?')) {
+                tasks = [];
+                renderTasks();
+            }
+        }
+
+        // Check for alarms
+        function checkAlarms() 
+        {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const currentDate = now.toISOString().split('T')[0];
+
+            tasks.forEach(task => {
+                if (!task.completed && task.date === currentDate && task.time === currentTime) {
+                    triggerAlarm(task);
+                }
+            });
+        }
+
+        // Trigger alarm
+        function triggerAlarm(task) {
+            const alarmId = task.id;
+            if (!alarmIntervals[alarmId]) {
+                showNotification(`⏰ ALERT: ${task.text} is due now!`);
+                playAlarmSound();
+                
+                alarmIntervals[alarmId] = setTimeout(() => {
+                    delete alarmIntervals[alarmId];
+                }, 60000);
+            }
+        }
+
+        // Play alarm sound
+        function playAlarmSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.frequency.value = 1000;
+            oscillator.type = 'sine';
+
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // Initialize
+        setDefaults();
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>

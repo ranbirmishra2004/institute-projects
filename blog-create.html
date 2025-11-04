@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog CMS - Content Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--card);
+            border-bottom: 2px solid var(--border);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .tab:hover {
+            border-color: var(--primary);
+            background: var(--bg);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .post-title {
+            font-size: 24px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .post-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-content {
+            color: var(--secondary);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--bg);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            padding-left: 40px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Desktop optimizations */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1400px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .post-title {
+                font-size: 28px;
+            }
+
+            .card {
+                padding: 32px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+        }
+
+        /* Tablet view */
+        @media (max-width: 1023px) and (min-width: 769px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 15px 0;
+            }
+
+            header .container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .logo {
+                width: 35px;
+                height: 35px;
+            }
+
+            .tabs {
+                width: 100%;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+
+            .tab {
+                flex: 1;
+                text-align: center;
+                white-space: nowrap;
+                padding: 8px 12px;
+                font-size: 13px;
+                min-width: fit-content;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .post-header {
+                flex-direction: column;
+            }
+
+            .post-title {
+                font-size: 20px;
+            }
+
+            .post-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .post-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .filter-group {
+                flex-direction: column;
+            }
+
+            .filter-group select {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .toast {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+            }
+
+            input, textarea, select {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 18px;
+            }
+
+            .tab {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .post-title {
+                font-size: 18px;
+            }
+
+            .btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>
+                <div class="logo">B</div>
+                Blog CMS
+            </h1>
+            <div class="tabs">
+                <button class="tab active" onclick="switchView('dashboard')">📊 Dashboard</button>
+                <button class="tab" onclick="switchView('posts')">📝 Posts</button>
+                <button class="tab" onclick="switchView('create')">➕ New Post</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard" class="view active">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPosts">0</div>
+                    <div class="stat-label">Total Posts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="publishedPosts">0</div>
+                    <div class="stat-label">Published</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="draftPosts">0</div>
+                    <div class="stat-label">Drafts</div>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px;">Recent Posts</h2>
+            <div id="recentPosts"></div>
+        </div>
+
+        <!-- Posts View -->
+        <div id="posts" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>All Posts</h2>
+                <button class="btn" onclick="switchView('create')">➕ New Post</button>
+            </div>
+
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search posts..." oninput="filterPosts()">
+            </div>
+
+            <div class="filter-group">
+                <select id="statusFilter" onchange="filterPosts()">
+                    <option value="">All Status</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                </select>
+                <select id="categoryFilter" onchange="filterPosts()">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div id="postsList"></div>
+        </div>
+
+        <!-- Create/Edit Post View -->
+        <div id="create" class="view">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;" id="formTitle">Create New Post</h2>
+                <form id="postForm" onsubmit="savePost(event)">
+                    <div class="form-group">
+                        <label for="title">Title *</label>
+                        <input type="text" id="title" required placeholder="Enter post title">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <input type="text" id="category" required placeholder="e.g., Technology, Lifestyle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Author *</label>
+                        <input type="text" id="author" required placeholder="Author name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tags">Tags (comma separated)</label>
+                        <input type="text" id="tags" placeholder="e.g., javascript, web development">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content">Content *</label>
+                        <textarea id="content" required placeholder="Write your post content here..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status *</label>
+                        <select id="status" required>
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn">💾 Save Post</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                        <button type="button" class="btn btn-secondary" onclick="switchView('posts')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button class="close-btn" onclick="closeDeleteModal()">×</button>
+            </div>
+            <p>Are you sure you want to delete this post? This action cannot be undone.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Storage management
+        let posts = [];
+        let editingId = null;
+        let deleteId = null;
+
+        // Load posts from memory
+        function loadPosts() {
+            // Sample data if no posts exist
+            if (posts.length === 0) {
+                posts = [
+                    {
+                        id: Date.now(),
+                        title: "Welcome to Blog CMS",
+                        content: "This is a fully functional blog content management system built with HTML, CSS, and JavaScript. You can create, edit, and delete posts easily. All data is stored in memory during your session.",
+                        author: "Admin",
+                        category: "Announcements",
+                        tags: ["welcome", "getting-started"],
+                        status: "published",
+                        date: new Date().toISOString()
+                    }
+                ];
+            }
+            updateUI();
+        }
+
+        // Save post
+        function savePost(e) {
+            e.preventDefault();
+
+            const post = {
+                id: editingId || Date.now(),
+                title: document.getElementById('title').value,
+                content: document.getElementById('content').value,
+                author: document.getElementById('author').value,
+                category: document.getElementById('category').value,
+                tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(t => t),
+                status: document.getElementById('status').value,
+                date: editingId ? posts.find(p => p.id === editingId).date : new Date().toISOString()
+            };
+
+            if (editingId) {
+                const index = posts.findIndex(p => p.id === editingId);
+                posts[index] = post;
+                showToast('Post updated successfully!');
+            } else {
+                posts.unshift(post);
+                showToast('Post created successfully!');
+            }
+
+            resetForm();
+            switchView('posts');
+            updateUI();
+        }
+
+        // Delete post
+        function deletePost(id) {
+            deleteId = id;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function confirmDelete() {
+            posts = posts.filter(p => p.id !== deleteId);
+            closeDeleteModal();
+            showToast('Post deleted successfully!');
+            updateUI();
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteId = null;
+        }
+
+        // Edit post
+        function editPost(id) {
+            const post = posts.find(p => p.id === id);
+            editingId = id;
+
+            document.getElementById('formTitle').textContent = 'Edit Post';
+            document.getElementById('title').value = post.title;
+            document.getElementById('content').value = post.content;
+            document.getElementById('author').value = post.author;
+            document.getElementById('category').value = post.category;
+            document.getElementById('tags').value = post.tags.join(', ');
+            document.getElementById('status').value = post.status;
+
+            switchView('create');
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('postForm').reset();
+            document.getElementById('formTitle').textContent = 'Create New Post';
+            editingId = null;
+        }
+
+        // Switch view
+        function switchView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(view).classList.add('active');
+            event.target.classList.add('active');
+
+            if (view !== 'create') {
+                resetForm();
+            }
+        }
+
+        // Filter posts
+        function filterPosts() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+
+            let filtered = posts.filter(post => {
+                const matchSearch = post.title.toLowerCase().includes(search) || 
+                                  post.content.toLowerCase().includes(search) ||
+                                  post.author.toLowerCase().includes(search);
+                const matchStatus = !status || post.status === status;
+                const matchCategory = !category || post.category === category;
+
+                return matchSearch && matchStatus && matchCategory;
+            });
+
+            renderPosts(filtered, 'postsList');
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update stats
+            document.getElementById('totalPosts').textContent = posts.length;
+            document.getElementById('publishedPosts').textContent = posts.filter(p => p.status === 'published').length;
+            document.getElementById('draftPosts').textContent = posts.filter(p => p.status === 'draft').length;
+
+            // Update category filter
+            const categories = [...new Set(posts.map(p => p.category))];
+            const categoryFilter = document.getElementById('categoryFilter');
+            categoryFilter.innerHTML = '<option value="">All Categories</option>';
+            categories.forEach(cat => {
+                categoryFilter.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+
+            // Render posts
+            renderPosts(posts.slice(0, 5), 'recentPosts');
+            renderPosts(posts, 'postsList');
+        }
+
+        // Render posts
+        function renderPosts(postsToRender, containerId) {
+            const container = document.getElementById(containerId);
+            
+            if (postsToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>No posts found</h3>
+                        <p>Create your first blog post to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = postsToRender.map(post => `
+                <div class="card">
+                    <div class="post-header">
+                        <div style="flex: 1;">
+                            <h3 class="post-title">${post.title}</h3>
+                            <div class="post-meta">
+                                <span>👤 ${post.author}</span>
+                                <span>📁 ${post.category}</span>
+                                <span>📅 ${new Date(post.date).toLocaleDateString()}</span>
+                                <span style="color: ${post.status === 'published' ? 'var(--success)' : 'var(--text-light)'}">
+                                    ${post.status === 'published' ? '✓' : '✎'} ${post.status}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${post.content.substring(0, 200)}${post.content.length > 200 ? '...' : ''}
+                    </div>
+                    ${post.tags.length > 0 ? `
+                        <div style="margin-bottom: 15px;">
+                            ${post.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="post-actions">
+                        <button class="btn btn-small btn-secondary" onclick="editPost(${post.id})">✏ Edit</button>
+                        <button class="btn btn-small btn-danger" onclick="deletePost(${post.id})">🗑 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        loadPosts();
+    </script>
+</body>
+</html>

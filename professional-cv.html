@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional CV - Ranbir Mishra</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.15);
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            overflow-y: auto;
+        }
+
+        .profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+
+        .sidebar h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .sidebar .subtitle {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.95;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 28px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 13px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+
+        .sidebar-section p {
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .skill {
+            margin-bottom: 12px;
+        }
+
+        .skill-name {
+            font-size: 13px;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+
+        .skill-bar {
+            background: rgba(255,255,255,0.2);
+            height: 7px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .skill-level {
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .contact-item {
+            font-size: 12px;
+            margin-bottom: 10px;
+            word-break: break-word;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .hobby-item {
+            font-size: 13px;
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .main-content {
+            padding: 40px 40px;
+        }
+
+        .header-section {
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 35px;
+        }
+
+        .header-section h1 {
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header-section .position {
+            font-size: 15px;
+            color: #666;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-left: 5px solid #667eea;
+            padding-left: 12px;
+        }
+
+        .entry {
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .entry:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .entry-title {
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .entry-date {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .entry-subtitle {
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .entry-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .description-list {
+            font-size: 13px;
+            color: #666;
+            margin-left: 20px;
+            line-height: 1.7;
+        }
+
+        .description-list li {
+            margin-bottom: 5px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            color: #667eea;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid #e0e0e0;
+        }
+
+        .summary-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .skill-item {
+            background: #f9f9f9;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #555;
+            border-left: 3px solid #667eea;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+                margin: 0;
+                box-shadow: none;
+                grid-template-columns: 280px 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                padding: 30px 25px;
+            }
+            .main-content {
+                padding: 30px 25px;
+            }
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="profile-img">👨‍💼</div>
+            <h1>Ranbir Mishra</h1>
+            <p class="subtitle">Full Stack Web Developer</p>
+
+            <!-- Contact Information -->
+            <div class="sidebar-section">
+                <h3>Contact</h3>
+                <div class="contact-item">
+                    <span>📧</span>
+                    <span>ranbirmishra2004@gmail.com</span>
+                </div>
+                <div class="contact-item">
+                    <span>📱</span>
+                    <span>+91(7205873191)</span>
+                </div>
+                <div class="contact-item">
+                    <span>📍</span>
+                    <span>Jajpur,Odisha pin-755043</span>
+                </div>
+                <div class="contact-item">
+                    <span>🔗</span>
+                    <span>https://www.linkedin.com/in/ranbir-mishra-b5794a294?</span>
+                </div>
+                <div class="contact-item">
+                    <span>💻</span>
+                    <span>https://github.com/ranbirmishra2004</span>
+                </div>
+            </div>
+
+            <!-- Technical Skills -->
+            <div class="sidebar-section">
+                <h3>Technical Skills</h3>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>JavaScript</span>
+                        <span>95%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 95%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>React.js</span>
+                        <span>92%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 92%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>Node.js</span>
+                        <span>88%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 88%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>MongoDB</span>
+                        <span>85%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>CSS/SASS</span>
+                        <span>90%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 90%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>HTML</span>
+                        <span>93%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 93%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>REST APIs</span>
+                        <span>89%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 89%"></div>
+                    </div>
+                </div>
+                <div class="skill">
+                    <div class="skill-name">
+                        <span>Git/GitHub</span>
+                        <span>91%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 91%"></div>
+                 <div class="skill">
+                    <div class="skill-name">
+                        <span>JavaScript</span>
+                        <span>95%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-level" style="width: 95%"></div>
+                    </div>
+                </div>       
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Skills -->
+            <div class="sidebar-section">
+                <h3>Other Skills</h3>
+                <div class="skill-item">⚡ Critical thinking & Problem Solving</div>
+                <div class="skill-item">🤝 Team Leadership</div>
+                <div class="skill-item">📊 Data Analysis & Data visualizations</div>
+                <div class="skill-item">🎨 UI/UX Design</div>
+                <div class="skill-item">📱 Responsive Design</div>
+                <div class="skill-item">🔒 Web Security</div>
+            </div>
+
+            <!-- Languages -->
+            <div class="sidebar-section">
+                <h3>Languages</h3>
+                <p>🇺🇸 Odia - Native</p>
+                <p>🇪🇸 English - Professional</p>
+                <p>🇫🇷 Hindi - Intermediate</p>
+            </div>
+
+            <!-- Hobbies & Interests -->
+            <div class="sidebar-section">
+                <h3>Hobbies & Interests</h3>
+                <div class="hobby-item">⚽ Football</div>
+                <div class="hobby-item">📚 Reading</div>
+                <div class="hobby-item">🎮 Gaming</div>
+                <div class="hobby-item">✈ Travel</div>
+                <div class="hobby-item">🎵 Music</div>
+                <div class="hobby-item">🚴 Cycling</div>
+                <div class="hobby-item">🧘 Meditation</div>
+                <div class="hobby-item">🍳 Cooking</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header-section">
+                <h1>Ranbir Mishra</h1>
+                <p class="position">Full Stack Web Developer | Tech Enthusiast</p>
+            </div>
+
+            <!-- Professional Summary -->
+            <div class="section">
+                <div class="section-title">Professional Summary</div>
+                <p class="summary-text">
+                    Highly motivated Full Stack Developer with 6+ years of hands-on experience designing, developing, and deploying scalable web applications. Expert in modern JavaScript frameworks (React, Vue.js) and backend technologies (Node.js, Express, MongoDB). Proven track record of delivering high-quality solutions on time and within budget. Strong problem-solving skills with a passion for clean code, best practices, and continuous learning. Excellent communication and team collaboration abilities with experience in agile environments.
+                </p>
+            </div>
+
+            <!-- Professional Experience -->
+            <div class="section">
+                <div class="section-title">Professional Experience</div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Senior Frontend Developer</div>
+                        <span class="entry-date">Jan 2022 - Present (2 years)</span>
+                    </div>
+                    <div class="entry-subtitle">TechCorp Solutions, Banglore,karnataka</div>
+                    <p class="entry-desc">Led frontend development initiatives for enterprise-level applications serving 100K+ daily users. Architected and implemented component libraries and design systems using React and TypeScript.</p>
+                    <ul class="description-list">
+                        <li>• Improved application performance by 45% through code splitting, lazy loading, and bundle optimization</li>
+                        <li>• Mentored 4 junior developers and conducted code reviews to maintain code quality standards</li>
+                        <li>• Implemented comprehensive unit and integration tests, achieving 85% code coverage</li>
+                        <li>• Collaborated with UX/UI designers to translate wireframes into responsive, accessible interfaces</li>
+                        <li>• Reduced deployment time from 30 minutes to 5 minutes through CI/CD pipeline optimization</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">React.js</span>
+                        <span class="tag">TypeScript</span>
+                        <span class="tag">Redux</span>
+                        <span class="tag">Jest</span>
+                        <span class="tag">Leadership</span>
+                    </div>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Full Stack Developer</div>
+                        <span class="entry-date">Jun 2019 - Dec 2021 (2.5 years)</span>
+                    </div>
+                    <div class="entry-subtitle">Digital Innovations Inc., Noida,Delhi</div>
+                    <p class="entry-desc">Developed end-to-end web applications using the MERN stack (MongoDB, Express, React, Node.js). Designed and implemented RESTful APIs and optimized database queries for improved performance.</p>
+                    <ul class="description-list">
+                        <li>• Built 15+ production applications serving diverse clients across fintech and e-commerce sectors</li>
+                        <li>• Designed and implemented scalable RESTful APIs handling 10K+ requests per hour</li>
+                        <li>• Optimized MongoDB queries reducing database query time by 60%</li>
+                        <li>• Implemented authentication and authorization using JWT and OAuth 2.0</li>
+                        <li>• Maintained and upgraded legacy applications to modern tech stack</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">MERN</span>
+                        <span class="tag">MongoDB</span>
+                        <span class="tag">Express.js</span>
+                        <span class="tag">REST APIs</span>
+                    </div>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Junior Web Developer</div>
+                        <span class="entry-date">Mar 2018 - May 2019 (1.3 years)</span>
+                    </div>
+                    <div class="entry-subtitle">WebDev Agency, Indore,mp</div>
+                    <p class="entry-desc">Assisted in development of responsive websites and web applications. Gained foundational knowledge in full-stack development and best practices.</p>
+                    <ul class="description-list">
+                        <li>• Developed responsive websites for 20+ clients using HTML5, CSS3, and JavaScript</li>
+                        <li>• Collaborated with designers and backend developers to deliver pixel-perfect implementations</li>
+                        <li>• Fixed bugs and implemented feature requests, maintaining 98% customer satisfaction</li>
+                        <li>• Participated in daily stand-ups and sprint planning in agile environment</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">jQuery</span>
+                        <span class="tag">PHP</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="section">
+                <div class="section-title">Education</div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Bachelor of Science in Computer Science</div>
+                        <span class="entry-date">2018</span>
+                    </div>
+                    <div class="entry-subtitle">Utkal university,Bhubaneswar,Odisha</div>
+                    <p class="entry-desc">GPA: 8.3/10.0 | Dean's List (6 semesters) | Relevant Coursework: Web Development, Data Structures, Algorithms, Database Management, Software Engineering, Computer Networks</p>
+                </div>
+            </div>
+
+            <!-- Certifications & Achievements -->
+            <div class="section">
+                <div class="section-title">Certifications & Achievements</div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">AWS Certified Solutions Architect - Associate</div>
+                        <span class="entry-date">2023</span>
+                    </div>
+                    <p class="entry-desc">Certified in designing and deploying scalable, highly available, and fault-tolerant systems on AWS</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Google Cloud Professional Cloud Developer</div>
+                        <span class="entry-date">2022</span>
+                    </div>
+                    <p class="entry-desc">Certified in designing and building cloud solutions on Google Cloud Platform</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">React Advanced Patterns & Best Practices Certification</div>
+                        <span class="entry-date">2021</span>
+                    </div>
+                    <p class="entry-desc">Advanced training in React architecture, performance optimization, and design patterns</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Developer of the Year Award</div>
+                        <span class="entry-date">2022</span>
+                    </div>
+                    <p class="entry-desc">TechCorp Solutions - Recognized for outstanding contributions and innovation</p>
+                </div>
+            </div>
+
+            <!-- Projects -->
+            <div class="section">
+                <div class="section-title">Key Projects</div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">E-Commerce Platform</div>
+                        <span class="entry-date">2023</span>
+                    </div>
+                    <p class="entry-desc">Developed a full-stack e-commerce platform with 50,000+ monthly active users. Implemented payment integration (Stripe), real-time inventory management, and order tracking system.</p>
+                    <div class="tags">
+                        <span class="tag">React</span>
+                        <span class="tag">Node.js</span>
+                        <span class="tag">MongoDB</span>
+                        <span class="tag">Stripe</span>
+                    </div>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Task Management Application</div>
+                        <span class="entry-date">2022</span>
+                    </div>
+                    <p class="entry-desc">Built a collaborative task management web app with real-time updates using WebSocket. Features include team collaboration, notifications, and analytics dashboard.</p>
+                    <div class="tags">
+                        <span class="tag">React</span>
+                        <span class="tag">WebSocket</span>
+                        <span class="tag">Redux</span>
+                        <span class="tag">Express</span>
+                    </div>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <div class="entry-title">Data Analytics Dashboard</div>
+                        <span class="entry-date">2021</span>
+                    </div>
+                    <p class="entry-desc">Developed an interactive analytics dashboard displaying real-time data visualizations from multiple data sources. Implemented caching and query optimization for better performance.</p>
+                    <div class="tags">
+                        <span class="tag">React</span>
+                        <span class="tag">D3.js</span>
+                        <span class="tag">GraphQL</span>
+                        <span class="tag">PostgreSQL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+
+            // Animate skill bars on page load
+            const skillLevels = document.querySelectorAll('.skill-level');
+            skillLevels.forEach((skill, index) => {
+                const width = skill.style.width;
+                skill.style.width = '0';
+                setTimeout(() => {
+                    skill.style.width = width;
+                }, 100 + (index * 50));
+            });
+
+            // Print functionality
+            window.printCV = function() {
+                window.print();
+            };
+        });
+
+        // Function to update CV data dynamically
+        function updateCV(data) {
+            if (data.name) {
+                document.querySelector('.header-section h1').textContent = data.name;
+                document.querySelector('.sidebar h1').textContent = data.name;
+            }
+            if (data.position) {
+                document.querySelector('.position').textContent = data.position;
+                document.querySelector('.subtitle').textContent = data.position;
+            }
+        }
+    </script>
+</body>
+</html>
